@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { EditorContent, EditorContext, useEditor } from "@tiptap/react"
+import { EditorContent, EditorContext, renderNestedMarkdownContent, useEditor } from "@tiptap/react"
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit"
@@ -74,6 +74,7 @@ import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils"
 
 // --- Store ---
 import { useTiptapStore } from "@/app/store/tiptapStore"
+import { useMarkdownStore } from "@/app/store/markdownStore"
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.scss"
@@ -189,6 +190,7 @@ const MobileToolbarContent = ({
   </>
 )
 
+
 export function SimpleEditor() {
   const isMobile = useIsBreakpoint()
   const { height } = useWindowSize()
@@ -197,6 +199,7 @@ export function SimpleEditor() {
   )
   const toolbarRef = useRef<HTMLDivElement>(null)
   const { setLastClick, setLastSelection } = useTiptapStore()
+  const { setContent } = useMarkdownStore()
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -242,6 +245,10 @@ export function SimpleEditor() {
       Ai//没有用，但是不配置的话AiAskButton会报错
     ],
     content: null,
+    onUpdate({ editor }) {
+      console.log("Editor content updated:", editor.getJSON())
+      setContent(editor.getJSON())
+    }
   })
 
   const rect = useCursorVisibility({

@@ -9,7 +9,27 @@ import { useTiptapStore } from "@/app/store/tiptapStore";
 export default function Chatbox() {
   const { lastInteraction } = useTiptapStore();
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([]);
+  const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
+    { role: 'ai', content: 'Hello! How can I help you today?' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+    { role: 'user', content: 'Hello, I need help with my project.' },
+  ]);
   const [loading, setLoading] = useState(false);
 
   const sendMessage = async () => {

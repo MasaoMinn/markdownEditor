@@ -9,9 +9,12 @@ import {
   ResizableHandle,
 } from "@/components/ui/resizable"
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import Sidebar from "@/components/sidebar/Sidebar"
 
 export default function Home() {
   const [isChatboxVisible, setIsChatboxVisible] = useState(true)
+  const [showSidebar, setShowSidebar] = useState(true)
 
   const toggleChatbox = () => {
     setIsChatboxVisible(!isChatboxVisible)
@@ -29,8 +32,14 @@ export default function Home() {
           minSize={'50%'}
           className={isChatboxVisible ? '' : 'border-r'}
         >
-          <div className="h-full overflow-auto">
-            <Tiptap />
+          <div className="flex h-full overflow-auto">
+            {showSidebar && <div style={{ width: '360px', boxSizing: 'border-box' }} className="relative">
+              <Sidebar /></div>}
+            <Button variant="outline" onClick={() => setShowSidebar(!showSidebar)} className="mt-120">
+              {showSidebar ? '<' : '>'}
+            </Button>
+            <div className="flex-1">
+              <Tiptap /></div>
           </div>
         </ResizablePanel>
 
