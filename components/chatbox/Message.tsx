@@ -7,10 +7,14 @@ export interface MessageProps {
 
 export default function Message({ role, content }: MessageProps) {
   return (
-    <div className={`p-4 mb-4 rounded ${role === 'user' ?
-      'bg-blue-100 justify-end' :
-      'bg-gray-100'}`}>
-      <p color="blue">{content}</p>
+    <div className="flex w-full mb-4">
+      <div className={`flex ${role === 'user' ? 'justify-end' : 'justify-start'} w-full`}>
+        <div className={`p-4 rounded text-black w-[80%] ${role === 'user' ?
+          'bg-green-100' :
+          'bg-blue-100'}`}>
+          <p>{content}</p>
+        </div>
+      </div>
     </div>
   );
 }

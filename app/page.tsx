@@ -8,8 +8,15 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable"
+import { useState } from "react"
 
 export default function Home() {
+  const [isChatboxVisible, setIsChatboxVisible] = useState(true)
+
+  const toggleChatbox = () => {
+    setIsChatboxVisible(!isChatboxVisible)
+  }
+
   return (
     <div className="h-screen w-screen">
       <ResizablePanelGroup
@@ -18,8 +25,9 @@ export default function Home() {
 
         {/* TIPTAP */}
         <ResizablePanel
-          defaultSize={70}
+          defaultSize={isChatboxVisible ? 70 : 100}
           minSize={'50%'}
+          className={isChatboxVisible ? '' : 'border-r'}
         >
           <div className="h-full overflow-auto">
             <Tiptap />
@@ -29,15 +37,20 @@ export default function Home() {
         {/* 竖直分割线 */}
         <ResizableHandle
           withHandle
+          onDoubleClick={toggleChatbox}
+          title={`Double click to ${isChatboxVisible ? 'hide' : 'show'} the chatbox`}
+          className={`cursor-pointer ${!isChatboxVisible ? 'absolute right-0 h-full z-50' : ''}`}
         />
 
         {/* CHATBOX */}
-        <ResizablePanel
-          defaultSize={30}
-          minSize={'20%'}
-        >
-          <Chatbox />
-        </ResizablePanel>
+        {isChatboxVisible && (
+          <ResizablePanel
+            defaultSize={30}
+            minSize={'20%'}
+          >
+            <Chatbox />
+          </ResizablePanel>
+        )}
 
       </ResizablePanelGroup>
     </div>

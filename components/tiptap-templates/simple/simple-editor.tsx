@@ -72,6 +72,9 @@ import { ThemeToggle } from "@/components/tiptap-templates/simple/theme-toggle"
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils"
 
+// --- Store ---
+import { useTiptapStore } from "@/app/store/tiptapStore"
+
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.scss"
 
@@ -194,6 +197,7 @@ export function SimpleEditor() {
     "main"
   )
   const toolbarRef = useRef<HTMLDivElement>(null)
+  const { setLastClick, setLastSelection } = useTiptapStore()
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -204,6 +208,10 @@ export function SimpleEditor() {
         autocapitalize: "off",
         "aria-label": "Main content area, start typing to enter text.",
         class: "simple-editor",
+      },
+      handleClick: (view, pos, event) => {
+        const { clientX, clientY } = event
+        setLastClick(clientX, clientY, pos)
       },
     },
     extensions: [
@@ -241,6 +249,26 @@ export function SimpleEditor() {
     editor,
     // overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
   })
+
+  // Track selection changes
+  useEffect(() => {
+    if (!editor) return
+
+    const updateSelection = () => {
+      if (editor && !editor.state.selection.empty) {
+        const { from, to } = editor.state.selection
+        const text = editor.state.doc.textBetween(from, to)
+        setLastSelection(text, from, to)
+      }
+    }
+
+    // Listen for selection changes
+    editor.on('selectionUpdate', updateSelection)
+
+    return () => {
+      // Tiptap cleans up listeners automatically when editor is destroyed
+    }
+  }, [editor, setLastSelection])
 
   useEffect(() => {
     if (!isMobile && mobileView !== "main") {
