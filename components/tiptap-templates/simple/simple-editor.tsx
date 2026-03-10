@@ -78,7 +78,6 @@ import { useTiptapStore } from "@/app/store/tiptapStore"
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.scss"
 
-import content from "@/components/tiptap-templates/simple/data/content.json"
 import { UiState } from "@/components/tiptap-extension/ui-state-extension"
 import { askAI } from "@/app/utils/AI"
 
