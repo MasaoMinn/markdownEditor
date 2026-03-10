@@ -77,6 +77,7 @@ import "@/components/tiptap-templates/simple/simple-editor.scss"
 
 import content from "@/components/tiptap-templates/simple/data/content.json"
 import { UiState } from "@/components/tiptap-extension/ui-state-extension"
+import { askAI } from "@/app/utils/AI"
 
 const MainToolbarContent = ({
   onHighlighterClick,
@@ -231,20 +232,7 @@ export function SimpleEditor() {
         onError: (error) => console.error("Upload failed:", error),
       }),
       UiState,
-      // Ai.configure({
-      //   appId: 'your-app-id',
-      //   token: process.env.QWEN_API_TOKEN,
-      //   autocompletion: false,
-      //   showDecorations: true,
-      //   onLoading: (context) => {
-      //     context.editor.commands.aiGenerationSetIsLoading(true)
-      //     context.editor.commands.aiGenerationHasMessage(false)
-      //   },
-      //   onSuccess: (context) => {
-      //     context.editor.commands.aiGenerationSetIsLoading(false)
-      //     context.editor.commands.aiGenerationHasMessage(!!context.response)
-      //   },
-      // }),
+      Ai//没有用，但是不配置的话AiAskButton会报错
     ],
     content: null,
   })
@@ -262,7 +250,7 @@ export function SimpleEditor() {
   }, [isMobile, mobileView])
 
   return (
-    <div className="simple-editor-wrapper">
+    <div className="simple-editor-wrapper min-w-0">
       <EditorContext.Provider value={{ editor }}>
         <Toolbar
           ref={toolbarRef}
@@ -305,6 +293,7 @@ export function SimpleEditor() {
                 from: editor.state.selection.from,
                 to: editor.state.selection.to
               })
+
             } else {
               console.log('用户没有选中文字，将使用默认提示')
             }

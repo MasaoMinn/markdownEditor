@@ -6,6 +6,6 @@ export default function Crazy() {
     setCount(count + 1)
   }, [count])
   return (
-    <h1>{count}</h1>
+    <div>{count}</div>
   )
 }
