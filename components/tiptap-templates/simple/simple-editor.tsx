@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { EditorContent, EditorContext, renderNestedMarkdownContent, useEditor } from "@tiptap/react"
+import { EditorContent, EditorContext, useEditor } from "@tiptap/react"
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit"
@@ -81,6 +81,7 @@ import "@/components/tiptap-templates/simple/simple-editor.scss"
 
 import { UiState } from "@/components/tiptap-extension/ui-state-extension"
 import { askAI } from "@/app/utils/AI"
+import { PasteMarkdown } from "@/components/tiptap-extension/paste-markdown-extension"
 
 const MainToolbarContent = ({
   onHighlighterClick,
@@ -242,12 +243,40 @@ export function SimpleEditor() {
         onError: (error) => console.error("Upload failed:", error),
       }),
       UiState,
-      Ai//没有用，但是不配置的话AiAskButton会报错
+      Ai,//没有用，但是不配置的话AiAskButton会报错
+      PasteMarkdown.configure({
+
+      }),
     ],
     content: null,
+
     onUpdate({ editor }) {
       console.log("Editor content updated:", editor.getJSON())
       setContent(editor.getJSON())
+
+    },
+    onPaste(event: ClipboardEvent, slice: any) {
+      const clipboardData = event.clipboardData
+      console.log("Clipboard data:", clipboardData)
+
+      // Get text from clipboard
+      const text = clipboardData?.getData('text/plain')
+
+      if (text && editor) {
+        // Prevent default paste behavior
+        event.preventDefault()
+
+        // Try to use Markdown extension if available
+        try {
+          // Directly insert content - Markdown extension will handle parsing
+          editor.commands.insertContent(text)
+          console.log("Pasted text inserted as markdown:", text)
+        } catch (error) {
+          console.error("Error inserting content:", error)
+          // Fallback to plain text if insertion fails
+          editor.commands.insertContent(text)
+        }
+      }
     }
   })
 

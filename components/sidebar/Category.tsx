@@ -18,7 +18,7 @@ export default function Category() {
       ) : (
         <ul className="space-y-1">
           {headings.map((heading, index) => {
-            const level = heading.attrs.level;
+            const level = heading.attrs!.level;
             const text = heading.content?.[0]?.text || '';
             const indent = (level - 1) * 12;
 
