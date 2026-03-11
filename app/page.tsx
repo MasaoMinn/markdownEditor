@@ -1,7 +1,8 @@
 "use client"
 
 import Chatbox from "@/components/chatbox/Chatbox"
-import Tiptap from "./components/Tiptap"
+import { MilkdownEditor } from "@/components/milkdown/Milkdown"
+import { MilkdownProvider } from '@milkdown/react'
 
 import {
   ResizablePanelGroup,
@@ -26,7 +27,6 @@ export default function Home() {
         className="h-full w-full"
       >
 
-        {/* TIPTAP */}
         <ResizablePanel
           defaultSize={isChatboxVisible ? 70 : 100}
           minSize={'50%'}
@@ -39,7 +39,10 @@ export default function Home() {
               {showSidebar ? '<' : '>'}
             </Button>
             <div className="flex-1">
-              <Tiptap /></div>
+              <MilkdownProvider>
+                <MilkdownEditor />
+              </MilkdownProvider>
+            </div>
           </div>
         </ResizablePanel>
 

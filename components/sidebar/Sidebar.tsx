@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { Button } from "../ui/button";
 import { useMarkdownStore } from "@/app/store/markdownStore";
 import Category from "./Category";
 

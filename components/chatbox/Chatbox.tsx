@@ -4,10 +4,10 @@ import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import Message from "./Message";
-import { useTiptapStore } from "@/app/store/tiptapStore";
+import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 
 export default function Chatbox() {
-  const { lastInteraction } = useTiptapStore();
+  const { lastInteraction } = useSelectedTextStore();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
     { role: 'ai', content: 'Hello! How can I help you today?' },
@@ -93,13 +93,9 @@ export default function Chatbox() {
             <FieldDescription>
               {lastInteraction && (
                 <div className="text-xs text-muted-foreground">
-                  <div>
-                    {lastInteraction.type === 'click' ? 'Click' : 'Selection'} at position ({lastInteraction.from}-{lastInteraction.to})
-                    {lastInteraction.x && lastInteraction.y && ` (${lastInteraction.x}, ${lastInteraction.y})`}
-                  </div>
                   {lastInteraction.text && (
                     <div className="mt-1">
-                      Selected text: &apos;{lastInteraction.text.length > 20 ? lastInteraction.text.substring(0, 20) + '...' : lastInteraction.text}&apos;
+                      Selected text: &apos;{lastInteraction.text}&apos;
                     </div>
                   )}
                 </div>
