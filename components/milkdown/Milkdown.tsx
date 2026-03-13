@@ -5,6 +5,9 @@ import { nord } from '@milkdown/theme-nord'
 import { listener, listenerCtx } from '@milkdown/plugin-listener'
 
 import { useSelectedTextStore } from '@/app/store/selectedTextStore'
+import { useMarkdownStore } from '@/app/store/markdownStore'
+import { Title, useTitleStore } from '@/app/store/titleStore'
+import { useViewStore } from '@/app/store/viewStore'
 
 import type { FC } from 'react'
 
@@ -19,6 +22,9 @@ This is a demo for using Milkdown with **Next**.
 
 export const MilkdownEditor: FC = () => {
   const { setLastSelection } = useSelectedTextStore()
+  const { setMarkdownContent: setContent } = useMarkdownStore()
+  const { setTitles } = useTitleStore()
+  const { setView } = useViewStore()
 
   useEditor((root) => {
     return Editor.make()
@@ -39,10 +45,34 @@ export const MilkdownEditor: FC = () => {
 
         let last = ""
 
+        listenerPlugin.mounted(() => {
+          setView(ctx.get(editorViewCtx))
+        })
+
+        listenerPlugin.markdownUpdated((ctx, markdown) => {
+          setContent(markdown)
+        })
+
+        listenerPlugin.updated((ctx, doc) => {
+          const headings: Title[] = []
+
+          doc.descendants((node, pos) => {
+            if (node.type.name === "heading") {
+              headings.push({
+                text: node.textContent,
+                level: node.attrs.level,
+                pos
+              })
+            }
+          })
+          setTitles(headings)
+          console.log("Headings:", headings)
+        })
+
         listenerPlugin.selectionUpdated((ctx, selection) => {
 
           if (selection.empty) {
-            setLastSelection('')
+            setLastSelection('', selection.from, selection.to)
             return
           }
 
@@ -58,7 +88,7 @@ export const MilkdownEditor: FC = () => {
           if (selectedMarkdown === last) return
           last = selectedMarkdown
 
-          setLastSelection(selectedMarkdown)
+          setLastSelection(selectedMarkdown, selection.from, selection.to)
         })
       })
 

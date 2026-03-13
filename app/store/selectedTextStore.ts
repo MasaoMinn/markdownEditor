@@ -1,39 +1,31 @@
 import { create } from 'zustand'
 
 interface TiptapStore {
-  lastInteraction: {
+  userSelection: {
     // type: 'click' | 'selection'
     text: string,
+    from: number,
+    to: number,
     timestamp: number,
   } | null
 
   // Actions
   // setLastClick: (text:string) => void
-  setLastSelection: (text: string) => void
+  setLastSelection: (text: string, from: number, to: number) => void
   clearInteraction: () => void
 }
 
 export const useSelectedTextStore = create<TiptapStore>((set) => ({
-  lastInteraction: null,
+  userSelection: null,
 
-  // setLastClick: (x, y, pos) => set({
-  //   lastInteraction: {
-  //     type: 'click',
-  //     x,
-  //     y,
-  //     text: '',
-  //     from: pos,
-  //     to: pos,
-  //     timestamp: Date.now()
-  //   }
-  // }),
-
-  setLastSelection: (text) => set({
-    lastInteraction: {
+  setLastSelection: (text, from, to) => set({
+    userSelection: {
       text,
+      from,
+      to,
       timestamp: Date.now()
     }
   }),
 
-  clearInteraction: () => set({ lastInteraction: null })
+  clearInteraction: () => set({ userSelection: null })
 }))

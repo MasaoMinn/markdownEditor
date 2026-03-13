@@ -7,7 +7,7 @@ import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 
 export default function Chatbox() {
-  const { lastInteraction } = useSelectedTextStore();
+  const { userSelection: lastInteraction } = useSelectedTextStore();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
     { role: 'ai', content: 'Hello! How can I help you today?' },
@@ -95,7 +95,8 @@ export default function Chatbox() {
                 <div className="text-xs text-muted-foreground">
                   {lastInteraction.text && (
                     <div className="mt-1">
-                      Selected text: &apos;{lastInteraction.text}&apos;
+                      Selected text: &apos;{lastInteraction.text.substring(20)}&apos;
+                      <span>from {lastInteraction.from} to {lastInteraction.to}</span>
                     </div>
                   )}
                 </div>
