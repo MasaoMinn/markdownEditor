@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Crepe } from "@milkdown/crepe"
+import { Crepe, CrepeFeature } from "@milkdown/crepe"
 import { listener, listenerCtx } from "@milkdown/plugin-listener"
 import { editorViewCtx, serializerCtx } from "@milkdown/kit/core"
 import "@milkdown/crepe/theme/common/style.css";
@@ -11,6 +11,7 @@ import { useSelectedTextStore } from "@/app/store/selectedTextStore"
 import { useMarkdownStore } from "@/app/store/markdownStore"
 import { Title, useTitleStore } from "@/app/store/titleStore"
 import { useViewStore } from "@/app/store/viewStore"
+import { codeBlockPlugin } from "./CodeBlockPlugin"
 
 export interface AIModification {
   text: string
@@ -24,11 +25,6 @@ const markdown = `# Milkdown Crepe Editor
 
 This is a **Crepe editor demo**
 
-\`\`\`ts
-function hello(){
-  console.log("milkdown")
-}
-\`\`\`
 `
 
 export function MilkdownEditor() {
@@ -45,10 +41,15 @@ export function MilkdownEditor() {
     const crepe = new Crepe({
       root: ref.current,
       defaultValue: markdown,
+      features: {
+        [CrepeFeature.CodeMirror]: false,
+        [CrepeFeature.Latex]: false,
+      },
     })
-
+    crepe.editor.use(codeBlockPlugin)
     // 在 create 前注册 plugin
     crepe.editor.use(listener)
+
 
     crepe.create().then(() => {
       const editor = crepe.editor
