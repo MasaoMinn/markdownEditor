@@ -82,6 +82,7 @@ export const MilkdownEditor: FC = () => {
           const { state } = view
 
           const fragment = state.doc.cut(selection.from, selection.to)
+          console.log("Selection:", selection)
 
           const selectedMarkdown = serializer(fragment)
 

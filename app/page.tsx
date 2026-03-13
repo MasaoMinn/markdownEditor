@@ -26,6 +26,8 @@ export default function Home() {
       <ResizablePanelGroup
         className="h-full w-full"
       >
+        {showSidebar && <div style={{ width: '360px', boxSizing: 'border-box' }} className="">
+          <Sidebar /></div>}
 
         <ResizablePanel
           defaultSize={isChatboxVisible ? 70 : 100}
@@ -33,8 +35,6 @@ export default function Home() {
           className={isChatboxVisible ? '' : 'border-r'}
         >
           <div className="flex h-full overflow-auto">
-            {showSidebar && <div style={{ width: '360px', boxSizing: 'border-box' }} className="relative">
-              <Sidebar /></div>}
             <Button variant="outline" onClick={() => setShowSidebar(!showSidebar)} className="mt-120">
               {showSidebar ? '<' : '>'}
             </Button>
