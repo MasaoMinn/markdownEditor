@@ -1,15 +1,9 @@
 import OpenAI from "openai";
-
-// 全局单例实例
+import { selection } from "../store/selectedTextStore";
 let openaiInstance: OpenAI | null = null;
 
-/**
- * 获取全局单例的 OpenAI 实例
- * 避免重复创建实例，提高性能
- */
 export async function getAI(): Promise<OpenAI | null> {
   try {
-    // 如果实例已存在，直接返回
     if (openaiInstance) {
       return openaiInstance;
     }
@@ -28,52 +22,87 @@ export async function getAI(): Promise<OpenAI | null> {
   }
 }
 
-/**
- * 重置单例实例（用于测试或重新配置）
- */
 export function resetAIInstance(): void {
   openaiInstance = null;
   console.log("OpenAI 单例实例已重置");
 }
 
-/**
- * 检查单例实例是否已初始化
- */
 export function isAIInitialized(): boolean {
   return openaiInstance !== null;
 }
 
 export interface AskAIRequest {
-  ai: OpenAI
   question: string
-  files?: File[]
+  fileContext: string
+  selectedContext: selection | null
 }
-export async function askAI(request: AskAIRequest): Promise<string | null> {
+export interface AskAIResponse {
+  answer: string// ai生成的自然语言回答
+  modify: selection[]
+}
+export async function askAI({ ai, request }: { ai: OpenAI, request: AskAIRequest }): Promise<AskAIResponse | null> {
   try {
-    const { ai, question } = request;
-
-    if (!question || typeof question !== 'string') {
-      throw new Error("问题内容无效");
-    }
-
     const completion = await ai.chat.completions.create({
-      model: "qwen-plus",  //模型列表: https://help.aliyun.com/model-studio/getting-started/models
+      model: "qwen-plus",//模型列表: https://help.aliyun.com/model-studio/getting-started/models
       messages: [
-        // { role: "system", content: "You are a helpful assistant." },
-        { role: "user", content: question }
+        { role: "system", content: "根据用户的指令与上下文，生成改进的文本。若用户选中了文本，则优先考虑从用户文本处修改。" },
+        { role: "system", content: "用户输入格式是json,字段解释： question:用户的自然语言需求 , fileContext:正在编辑的完整文件内容 , selectedContext:用户选中的文本内容与及对应的位置,需要重点关注" },
+        { role: "user", content: JSON.stringify(request) }
       ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "ask_ai_response",
+          schema: {
+            type: "object",
+            properties: {
+              answer: {
+                type: "string",
+                description: "AI生成的自然语言回答"
+              },
+              modify: {
+                type: "array",
+                description: "AI建议修改的文本片段",
+                items: {
+                  type: "object",
+                  properties: {
+                    text: {
+                      type: "string",
+                      description: "替换后的文本"
+                    },
+                    from: {
+                      type: "number",
+                      description: "修改起始位置"
+                    },
+                    to: {
+                      type: "number",
+                      description: "修改结束位置"
+                    }
+                  },
+                  required: ["text", "from", "to"],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ["answer", "modify"],
+            additionalProperties: false
+          }
+        }
+      }
     });
 
     if (!completion.choices[0]?.message?.content) {
       throw new Error("AI 返回空响应");
     }
-
-    return completion.choices[0].message.content;
+    return JSON.parse(completion.choices[0].message.content) as AskAIResponse;
   } catch (error) {
     console.error(`AI 处理错误：${error}`);
     console.log("请参考文档：https://help.aliyun.com/model-studio/developer-reference/error-code");
 
     // 返回错误信息而不是抛出异常，让调用方处理
-    return `抱歉，AI 服务暂时不可用。错误信息：${error instanceof Error ? error.message : '未知错误'}`;
+    return {
+      answer: "AI 处理请求失败，请稍后重试。",
+      modify: [],
+    };
   }
 }

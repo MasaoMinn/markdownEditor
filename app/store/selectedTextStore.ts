@@ -1,29 +1,23 @@
 import { create } from 'zustand'
 
-interface TiptapStore {
-  userSelection: {
-    // type: 'click' | 'selection'
-    text: string,
-    from: number,
-    to: number,
-    timestamp: number,
-  } | null
-
-  // Actions
-  // setLastClick: (text:string) => void
+export interface selection {
+  text: string,
+  from: number,
+  to: number,
+}
+interface userSelectionStore {
+  userSelection: selection | null
   setLastSelection: (text: string, from: number, to: number) => void
   clearInteraction: () => void
 }
 
-export const useSelectedTextStore = create<TiptapStore>((set) => ({
+export const useSelectedTextStore = create<userSelectionStore>((set) => ({
   userSelection: null,
-
   setLastSelection: (text, from, to) => set({
-    userSelection: {
+    userSelection: from === to ? null : {
       text,
       from,
       to,
-      timestamp: Date.now()
     }
   }),
 

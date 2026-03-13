@@ -3,13 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { message } = await req.json();
-
-    if (!message || typeof message !== 'string') {
-      return NextResponse.json({
-        reply: "请求参数错误：缺少有效的消息内容"
-      }, { status: 400 });
-    }
+    const { message, fileContext, selectedContext } = await req.json();
+    console.log("request body:", { message, fileContext, selectedContext }); // 打印请求体
 
     const ai = await getAI();
     if (!ai) {
@@ -20,7 +15,11 @@ export async function POST(req: NextRequest) {
 
     const response = await askAI({
       ai,
-      question: message,
+      request: {
+        question: message,
+        fileContext: fileContext,
+        selectedContext: selectedContext,
+      }
     });
 
     if (!response) {

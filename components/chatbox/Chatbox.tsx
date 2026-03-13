@@ -5,36 +5,21 @@ import { Button } from "../ui/button";
 import { useState } from "react";
 import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
+import { useMarkdownStore } from "@/app/store/markdownStore";
+import { useViewStore } from "@/app/store/viewStore";
 
 export default function Chatbox() {
-  const { userSelection: lastInteraction } = useSelectedTextStore();
+  const { userSelection } = useSelectedTextStore();
+  const { content } = useMarkdownStore();
+  const { applyAIModifications } = useViewStore();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
-    { role: 'ai', content: 'Hello! How can I help you today?' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
-    { role: 'user', content: 'Hello, I need help with my project.' },
+
   ]);
   const [loading, setLoading] = useState(false);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
-
     const userMessage = { role: 'user' as const, content: input };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
@@ -46,11 +31,22 @@ export default function Chatbox() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: input }),
+        body: JSON.stringify({
+          message: input,
+          fileContext: content,
+          selectedContext: userSelection,
+        }),
       });
 
       const data = await response.json();
-      const aiMessage = { role: 'ai' as const, content: data.reply || 'No response' };
+      console.log('AI response:', data, data.reply);
+
+      // 应用 AI 返回的修改
+      if (data.reply && data.reply.modify && Array.isArray(data.reply.modify)) {
+        applyAIModifications(data.reply.modify);
+      }
+
+      const aiMessage = { role: 'ai' as const, content: data.reply.answer || 'No response' };
       setMessages(prev => [...prev, aiMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
@@ -91,12 +87,12 @@ export default function Chatbox() {
           <Field className="flex-1">
             <FieldLabel htmlFor="textarea-message">Message</FieldLabel>
             <FieldDescription>
-              {lastInteraction && (
+              {userSelection && (
                 <div className="text-xs text-muted-foreground">
-                  {lastInteraction.text && (
+                  {userSelection.text && (
                     <div className="mt-1">
-                      Selected text: &apos;{lastInteraction.text.substring(20)}&apos;
-                      <span>from {lastInteraction.from} to {lastInteraction.to}</span>
+                      Selected text: &apos;{userSelection.text}&apos;
+                      <span>from {userSelection.from} to {userSelection.to}</span>
                     </div>
                   )}
                 </div>
