@@ -145,7 +145,7 @@ export function MilkdownEditor() {
     return () => {
       crepe.destroy()
     }
-  }, [])
+  }, [setLastSelection, setMarkdownContent, setTitles, setView])
 
   return (
     <div
