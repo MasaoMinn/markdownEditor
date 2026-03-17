@@ -9,10 +9,11 @@ import "@milkdown/crepe/theme/frame.css";
 
 import { useSelectedTextStore } from "@/app/store/selectedTextStore"
 import { useMarkdownStore } from "@/app/store/markdownStore"
-import { Title, updateTitle, useTitleStore } from "@/app/store/titleStore"
+import { updateTitle, useTitleStore } from "@/app/store/titleStore"
 import { useViewStore } from "@/app/store/viewStore"
-import { codeBlockPlugin } from "./CodeBlockPlugin"
-import { Node } from "prosemirror-model"
+import { codeBlockPlugin } from "./plugins/codeblock/CodeBlockPlugin"
+import { getBlockNumber } from "@/app/utils/editor"
+// import { Node } from "prosemirror-model"
 
 export interface AIModification {
   text: string
@@ -25,6 +26,18 @@ const markdown = `# Milkdown Crepe Editor
 > You're scared of a world where you're needed.
 
 This is a **Crepe editor demo**
+
+\`\`\`
+import matplotlib.pyplot as plt
+import numpy as np
+
+xpoints = np.array([1, 2, 6, 8])
+ypoints = np.array([3, 8, 1, 10])
+
+plt.plot(xpoints, ypoints)
+plt.show()
+\`\`\`
+
 
 
 - ts
@@ -135,18 +148,6 @@ export function MilkdownEditor() {
           const fromPos = selection.from
           const toPos = selection.to
 
-          // 计算块在文档中的顺序位置
-          function getBlockNumber(pos: number) {
-            let blockNumber = 0
-            state.doc.descendants((node, nodePos) => {
-              if (node.isBlock && nodePos <= pos) {
-                blockNumber++
-              }
-              return true
-            })
-            return blockNumber
-          }
-
           const fromResolved = state.doc.resolve(fromPos)
           let fromBlockDepth = fromResolved.depth
 
@@ -187,7 +188,7 @@ export function MilkdownEditor() {
           if (selectedMarkdown === last) return
           last = selectedMarkdown
 
-          setLastSelection(selectedMarkdown, fromBlockStart, toBlockEnd, getBlockNumber(fromPos), getBlockNumber(toPos))
+          setLastSelection(selectedMarkdown, fromBlockStart, toBlockEnd, getBlockNumber(state.doc, fromPos), getBlockNumber(state.doc, toPos))
         })
       })
     })

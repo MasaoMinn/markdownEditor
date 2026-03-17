@@ -1,8 +1,11 @@
+import { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 
 // 定义 AI 修改的类型
 export interface AIModification {
+  id: string
   text: string
+  originalText: string
   from: number
   to: number
 }
@@ -12,6 +15,18 @@ export interface AIModification {
  * @param view 编辑器视图
  * @param modifications AI 修改数组
  */
+
+export function getBlockNumber(doc: Node, pos: number) {
+  let blockNumber = 0
+  doc.descendants((node, nodePos) => {
+    if (node.isBlock && nodePos <= pos) {
+      blockNumber++
+    }
+    return true
+  })
+  return blockNumber
+}
+
 export function applyAIModifications(
   view: EditorView | null,
   modifications: AIModification[]

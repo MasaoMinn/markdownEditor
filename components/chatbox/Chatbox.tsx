@@ -7,11 +7,12 @@ import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 import { useMarkdownStore } from "@/app/store/markdownStore";
 import { useViewStore } from "@/app/store/viewStore";
+import { applyAIModifications } from "@/app/utils/editor";
 
 export default function Chatbox() {
   const { userSelection, clearInteraction } = useSelectedTextStore();
   const { content } = useMarkdownStore();
-  const { applyAIModifications } = useViewStore();
+  const { view } = useViewStore();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
 
@@ -43,7 +44,7 @@ export default function Chatbox() {
 
       // 应用 AI 返回的修改
       if (data.reply && data.reply.modify && Array.isArray(data.reply.modify)) {
-        applyAIModifications(data.reply.modify);
+        applyAIModifications(view, data.reply.modify);
       }
 
       const aiMessage = { role: 'ai' as const, content: data.reply.answer || 'No response' };
@@ -123,9 +124,11 @@ export default function Chatbox() {
                 Send
               </Button>
               <Button variant="outline" onClick={() => {
-                applyAIModifications([
+                applyAIModifications(view, [
                   {
+                    id: "test-modification",
                     text: "Replaced Text",
+                    originalText: "Original Text",
                     from: 0,
                     to: 60,
                   }
