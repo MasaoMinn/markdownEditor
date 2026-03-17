@@ -9,7 +9,7 @@ import { useMarkdownStore } from "@/app/store/markdownStore";
 import { useViewStore } from "@/app/store/viewStore";
 
 export default function Chatbox() {
-  const { userSelection } = useSelectedTextStore();
+  const { userSelection, clearInteraction } = useSelectedTextStore();
   const { content } = useMarkdownStore();
   const { applyAIModifications } = useViewStore();
   const [input, setInput] = useState('');
@@ -88,14 +88,16 @@ export default function Chatbox() {
             <FieldLabel htmlFor="textarea-message">Message</FieldLabel>
             <FieldDescription>
               {userSelection && (
-                <div className="text-xs text-muted-foreground">
+                <Button variant={"ghost"} className="text-xs text-muted-foreground" onClick={() => {
+                  clearInteraction()
+                }}>
                   {userSelection.text && (
                     <div className="mt-1">
-                      Selected text: &apos;{userSelection.text}&apos;
-                      <span>from {userSelection.from} to {userSelection.to}</span>
+                      {userSelection.text.substring(0, 5)}...{userSelection.text.substring(userSelection.text.length - 5, userSelection.text.length)}
+                      <span>{userSelection.startBlockIndex}-{userSelection.endBlockIndex}</span>
                     </div>
                   )}
-                </div>
+                </Button>
               )}
             </FieldDescription>
             <div className="flex gap-2 mt-2">

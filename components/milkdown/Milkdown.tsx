@@ -25,6 +25,51 @@ const markdown = `# Milkdown Crepe Editor
 
 This is a **Crepe editor demo**
 
+
+- ts
+- js
+- react
+- vue
+- flutter
+- markdown
+- nextjs
+- tailwindcss
+- solidjs
+- svelte
+-   vue3
+- vite
+- deno
+- rust
+- golang
+
+## Code Block
+
+\`\`\`
+import { useViewStore } from "@/app/store/viewStore"
+
+export function scrollToHeading(pos: number): void {
+  const view = useViewStore.getState().view
+  if (!view) return
+
+  const dom = view.nodeDOM(pos) as HTMLElement | null
+
+  if (!dom) { console.log("DOM element not found for position:", pos); return }
+
+  dom.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  })
+
+  view.focus()
+}
+\`\`\`
+
+## MarkdownEnd
+
+### What is Crepe?
+
+Crepe is a markdown editor framework built on top of Milkdown, designed to be highly customizable and extensible. It provides a set of features and plugins that allow developers to create rich text editing experiences with markdown support.
+
 `
 
 export function MilkdownEditor() {
@@ -69,6 +114,9 @@ export function MilkdownEditor() {
         })
 
         listenerPlugin.updated((ctx, doc) => {
+          if (!useViewStore.getState().view) {
+            setView(ctx.get(editorViewCtx))
+          }
           const headings: Title[] = []
 
           doc.descendants((node, pos) => {
@@ -76,17 +124,16 @@ export function MilkdownEditor() {
               headings.push({
                 text: node.textContent,
                 level: node.attrs.level,
-                pos
+                pos: pos
               })
             }
           })
-
           setTitles(headings)
         })
 
         listenerPlugin.selectionUpdated((ctx, selection) => {
           if (selection.empty) {
-            setLastSelection("", selection.from, selection.to)
+            setLastSelection("no content", selection.from, selection.to, 0, 0)
             return
           }
 
@@ -96,6 +143,18 @@ export function MilkdownEditor() {
 
           const fromPos = selection.from
           const toPos = selection.to
+
+          // 计算块在文档中的顺序位置
+          function getBlockNumber(pos: number) {
+            let blockNumber = 0
+            state.doc.descendants((node, nodePos) => {
+              if (node.isBlock && nodePos <= pos) {
+                blockNumber++
+              }
+              return true
+            })
+            return blockNumber
+          }
 
           const fromResolved = state.doc.resolve(fromPos)
           let fromBlockDepth = fromResolved.depth
@@ -137,7 +196,7 @@ export function MilkdownEditor() {
           if (selectedMarkdown === last) return
           last = selectedMarkdown
 
-          setLastSelection(selectedMarkdown, fromBlockStart, toBlockEnd)
+          setLastSelection(selectedMarkdown, fromBlockStart, toBlockEnd, getBlockNumber(fromPos), getBlockNumber(toPos))
         })
       })
     })

@@ -1,14 +1,18 @@
 import { useViewStore } from "@/app/store/viewStore"
 
-export function scrollToHeading(pos: number): void {
+export function jumpToPosition(pos: number) {
   const view = useViewStore.getState().view
-  if (!view) return
 
-  const dom = view.nodeDOM(pos) as HTMLElement | null
+  if (!view) { console.log("Editor view not ready"); return }
 
-  if (!dom) return
+  const coords = view.coordsAtPos(pos)
+  console.log("Jumping to position:", pos, "with coordinates:", coords)
 
-  dom.scrollIntoView({
+  window.scrollTo({
+    top: coords.top + window.scrollY - 80,
+    behavior: "smooth"
+  })
+  view.nodeDOM(pos)?.scrollIntoView({
     behavior: "smooth",
     block: "start"
   })

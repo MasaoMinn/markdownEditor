@@ -23,19 +23,19 @@ export default function Home() {
 
   return (
     <div className="h-screen w-screen">
+      {/* 固定的侧边栏 */}
+      {showSidebar && <Sidebar />}
+
       <ResizablePanelGroup
         className="h-full w-full"
       >
-        {showSidebar && <div style={{ width: '360px', boxSizing: 'border-box' }} className="">
-          <Sidebar /></div>}
-
         <ResizablePanel
           defaultSize={isChatboxVisible ? 70 : 100}
           minSize={'50%'}
           className={isChatboxVisible ? '' : 'border-r'}
         >
-          <div className="flex h-full overflow-auto">
-            <Button variant="outline" onClick={() => setShowSidebar(!showSidebar)} className="mt-120">
+          <div className={`flex h-full overflow-auto ${showSidebar ? 'ml-64' : ''}`}>
+            <Button variant="outline" onClick={() => setShowSidebar(!showSidebar)} className="mt-120 z-20">
               {showSidebar ? '<' : '>'}
             </Button>
             <div className="flex-1">

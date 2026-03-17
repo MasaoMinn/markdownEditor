@@ -1,7 +1,7 @@
 "use client"
 
 import { useTitleStore } from "@/app/store/titleStore"
-import { scrollToHeading } from "@/app/utils/jumpToPosition"
+import { jumpToPosition } from "@/app/utils/jumpToPosition"
 
 export function Outline() {
   const headings = useTitleStore((s) => s.titles)
@@ -16,7 +16,7 @@ export function Outline() {
         {headings.map((heading) => (
           <li
             key={heading.pos}
-            onClick={() => scrollToHeading(heading.pos)}
+            onClick={() => jumpToPosition(heading.pos)}
             className="
               text-sm
               text-muted-foreground
