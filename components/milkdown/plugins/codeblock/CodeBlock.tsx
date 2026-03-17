@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Code, Copy, Loader, Play, RotateCcw } from "lucide-react"
 import { CodePreviewWrapper } from "./CodePreview"
 import { url } from "inspector/promises"
+import { CodeResponse } from "@/app/api/code/route"
 // import { oneDark } from "@codemirror/theme-one-dark"
 
 interface Props {
@@ -18,8 +19,6 @@ interface Props {
 
   onChange: (code: string) => void
   onFilenameChange: (name: string) => void
-
-  PreviewComponent?: React.ReactNode
 }
 
 export const CodeBlock: React.FC<Props> = ({
@@ -28,12 +27,11 @@ export const CodeBlock: React.FC<Props> = ({
   filename,
   onChange,
   onFilenameChange,
-  PreviewComponent
 }) => {
   const editorRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code")
+  const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
+  const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code") //组件状态
 
   async function run() {
     setMode("loading")
@@ -47,11 +45,11 @@ export const CodeBlock: React.FC<Props> = ({
       })
     }).then(async (res) => {
       const data = await res.json()
-      setPreviewUrl(data.url)
-      console.log("Preview URL:", data.url)
+      setPreviewContent(data)
+      console.log("Preview content:", data)
       setMode("preview")
     }).catch((err) => {
-      setPreviewUrl(err.message)
+      setPreviewContent(err.message)
       setMode("fallback")
     })
   }
@@ -145,14 +143,13 @@ export const CodeBlock: React.FC<Props> = ({
         <div ref={editorRef} className="p-2 text-sm" hidden={mode != 'code'} />
       ) : (
         <div className="p-4">
-          {PreviewComponent ?? (
+          {previewContent && (
             <div className="text-sm text-muted-foreground">
-              <CodePreviewWrapper type={mode === 'preview' ? 'picture' : 'fallback'} content={previewUrl ?? ""} />
+              <CodePreviewWrapper type={previewContent.type} content={previewContent.content} />
             </div>
           )}
         </div>
       )}
-
     </div>
   )
 }
