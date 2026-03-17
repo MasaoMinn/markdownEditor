@@ -122,6 +122,15 @@ export default function Chatbox() {
               >
                 Send
               </Button>
+              <Button variant="outline" onClick={() => {
+                applyAIModifications([
+                  {
+                    text: "Replaced Text",
+                    from: 0,
+                    to: 60,
+                  }
+                ])
+              }}>Test AIModify</Button>
             </div>
           </Field>
         </div>

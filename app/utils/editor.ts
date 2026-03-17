@@ -12,29 +12,30 @@ export interface AIModification {
  * @param view 编辑器视图
  * @param modifications AI 修改数组
  */
-export function applyAIModifications(view: EditorView | null, modifications: AIModification[]) {
-  if (!view) {
-    console.error('Editor view is not available');
-    return;
+export function applyAIModifications(
+  view: EditorView | null,
+  modifications: AIModification[]
+) {
+  if (!view) return
+
+  const { state } = view
+  let tr = state.tr
+
+  const sorted = [...modifications].sort((a, b) => b.from - a.from)
+
+  for (const mod of sorted) {
+    const safeFrom = Math.max(0, Math.min(mod.from, tr.doc.content.size))
+    const safeTo = Math.max(0, Math.min(mod.to, tr.doc.content.size))
+
+    console.log("doc size:", tr.doc.content.size)
+    console.log("apply:", mod)
+
+    tr = tr.replaceWith(
+      safeFrom,
+      safeTo,
+      state.schema.text(mod.text)
+    )
   }
 
-  // 按照从后往前的顺序应用修改，避免位置偏移
-  const sortedModifications = [...modifications].sort((a, b) => b.from - a.from);
-
-  sortedModifications.forEach((mod) => {
-    try {
-      const { from, to, text } = mod;
-      const { state, dispatch } = view;
-
-      // 创建一个事务来替换文本
-      const tr = state.tr.replaceWith(from, to, state.schema.text(text));
-
-      // 应用事务
-      dispatch(tr);
-
-      console.log(`Applied modification: from ${from} to ${to}, text: ${text}`);
-    } catch (error) {
-      console.error(`Error applying modification: ${error}`);
-    }
-  });
+  view.dispatch(tr)
 }

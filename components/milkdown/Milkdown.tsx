@@ -9,9 +9,10 @@ import "@milkdown/crepe/theme/frame.css";
 
 import { useSelectedTextStore } from "@/app/store/selectedTextStore"
 import { useMarkdownStore } from "@/app/store/markdownStore"
-import { Title, useTitleStore } from "@/app/store/titleStore"
+import { Title, updateTitle, useTitleStore } from "@/app/store/titleStore"
 import { useViewStore } from "@/app/store/viewStore"
 import { codeBlockPlugin } from "./CodeBlockPlugin"
+import { Node } from "prosemirror-model"
 
 export interface AIModification {
   text: string
@@ -95,7 +96,6 @@ export function MilkdownEditor() {
     // 在 create 前注册 plugin
     crepe.editor.use(listener)
 
-
     crepe.create().then(() => {
       const editor = crepe.editor
 
@@ -104,10 +104,12 @@ export function MilkdownEditor() {
 
         let last = ""
 
-        listenerPlugin.mounted(() => {
-          const view = ctx.get(editorViewCtx)
-          setView(view)
-        })
+        // listenerPlugin.mounted((ctx) => {//this is because mounted is not triggered, so I write it in the action function directly
+        const view = ctx.get(editorViewCtx)
+        setView(view)
+        // console.log("loaded:", view)
+        updateTitle(view.state.doc)
+        // })
 
         listenerPlugin.markdownUpdated((ctx, markdown) => {
           setMarkdownContent(markdown)
@@ -117,18 +119,7 @@ export function MilkdownEditor() {
           if (!useViewStore.getState().view) {
             setView(ctx.get(editorViewCtx))
           }
-          const headings: Title[] = []
-
-          doc.descendants((node, pos) => {
-            if (node.type.name === "heading") {
-              headings.push({
-                text: node.textContent,
-                level: node.attrs.level,
-                pos: pos
-              })
-            }
-          })
-          setTitles(headings)
+          updateTitle(doc)
         })
 
         listenerPlugin.selectionUpdated((ctx, selection) => {

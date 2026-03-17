@@ -76,7 +76,7 @@ export const CodeBlock: React.FC<Props> = ({
         <Input
           value={filename}
           onChange={(e) => onFilenameChange(e.target.value)}
-          className="w-40 h-7 text-xs font-mono"
+          className="w-40 h-7 text-xs font-mono pl-2"
         />
 
         {/* 右侧操作区 */}

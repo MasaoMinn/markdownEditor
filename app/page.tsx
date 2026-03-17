@@ -22,8 +22,7 @@ export default function Home() {
   }
 
   return (
-    <div className="h-screen w-screen">
-      {/* 固定的侧边栏 */}
+    <div className="h-screen w-screen overflow-hidden scrollbar-hide">
       {showSidebar && <Sidebar />}
 
       <ResizablePanelGroup

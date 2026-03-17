@@ -12,7 +12,7 @@ export function jumpToPosition(pos: number) {
     top: coords.top + window.scrollY - 80,
     behavior: "smooth"
   })
-  view.nodeDOM(pos)?.scrollIntoView({
+  view.nodeDOM(pos)?.scrollIntoView({//这个虽然报错，但是没它跳转不了
     behavior: "smooth",
     block: "start"
   })
