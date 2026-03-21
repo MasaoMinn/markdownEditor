@@ -100,7 +100,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         <Input
           defaultValue={fileName}
           onChange={(e) => setFileName(e.target.value)}
-          className="w-[200px] text-xs font-mono"
+          className="w-[200px] text-xs font-mono font-bold"
           style={{ padding: "0.25rem 1rem" }}
         />
         <div>{lang}</div>

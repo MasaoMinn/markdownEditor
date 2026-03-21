@@ -1,8 +1,6 @@
-import { Field, FieldDescription, FieldLabel } from "../ui/field";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "../ui/resizable";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 import { useMarkdownStore } from "@/app/store/markdownStore";
@@ -14,10 +12,18 @@ export default function Chatbox() {
   const { content } = useMarkdownStore();
   const { view } = useViewStore();
   const [input, setInput] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
 
   ]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!textareaRef.current) return;
+    const maxInputHeight = Math.min(320, Math.floor(window.innerHeight * 0.35));
+    textareaRef.current.style.height = 'auto';
+    textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, maxInputHeight)}px`;
+  }, [input]);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
@@ -59,15 +65,17 @@ export default function Chatbox() {
   };
 
   return (
-    <ResizablePanelGroup orientation="vertical" className="h-full w-full">
-      <ResizablePanel defaultSize={70} minSize={30}>
+    <div className="flex h-full max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl backdrop-blur-sm">
+      <div className="shrink-0 border-b border-border/70 px-4 py-3">
+        <h1 className="text-sm font-semibold tracking-wide">AI Assistant</h1>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">
         <div
-          className="border border-gray-300 p-4 h-full w-full overflow-x-hidden overflow-y-auto break-words"
+          className="min-h-0 flex-1 px-4 py-3 overflow-x-hidden overflow-y-auto break-words"
           style={{ boxSizing: 'border-box' }}
         >
-          <h1>Chatbox</h1>
           {messages.length === 0 ? (
-            <p className="text-gray-500">Start a conversation with AI</p>
+            <p className="text-sm text-muted-foreground">Start a conversation with AI</p>
           ) : (
             messages.map((msg, index) => (
               <Message key={index} role={msg.role} content={msg.content} />
@@ -81,73 +89,53 @@ export default function Chatbox() {
             </div>
           )}
         </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle className="bg-gray-200 hover:bg-gray-300" />
-      <ResizablePanel defaultSize={30} minSize={20}>
-        <div className="h-full p-4 flex flex-col">
-          <Field className="flex-1">
-            <FieldLabel htmlFor="textarea-message">Message</FieldLabel>
-            <FieldDescription>
-              {userSelection.length > 0 && (
-                <div className="flex flex-col gap-1 mt-1">
-                  {userSelection.map((selection, index) => (
-                    <Button
-                      key={`${selection.startPosition}-${selection.endPosition}-${index}`}
-                      variant={"ghost"}
-                      className="text-xs text-muted-foreground justify-start"
-                      onClick={() => removeSelection(index)}
-                    >
-                      {selection.text.substring(0, 5)}...{selection.text.substring(selection.text.length - 5, selection.text.length)}
-                      <span className="ml-2">{selection.startBlockIndex}-{selection.endBlockIndex}</span>
-                    </Button>
-                  ))}
-                  <Button
-                    variant={"ghost"}
-                    className="text-xs text-muted-foreground justify-start"
-                    onClick={clearInteraction}
-                  >
-                    Clear contexts
-                  </Button>
-                </div>
-              )}
-            </FieldDescription>
-            <div className="flex gap-2 mt-2">
-              <Textarea
-                id="textarea-message"
-                placeholder="Type your message here."
-                className="flex-1"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-              />
-              <Button
-                onClick={sendMessage}
-                disabled={!input.trim() || loading}
-                className="h-fit cursor-pointer"
-
+        <div className="shrink-0 border-t border-border/70 px-4 pt-2 pb-10">
+          {userSelection.length > 0 && (
+            <div className="mb-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+              {userSelection.map((selection, index) => (
+                <button
+                  key={`${selection.startPosition}-${selection.endPosition}-${index}`}
+                  className="rounded-full bg-muted px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted/80"
+                  onClick={() => removeSelection(index)}
+                  type="button"
+                >
+                  {selection.text.substring(0, 8)}...{selection.text.substring(selection.text.length - 8, selection.text.length)}
+                </button>
+              ))}
+              <button
+                className="rounded-full border border-border px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted/60"
+                onClick={clearInteraction}
+                type="button"
               >
-                Send
-              </Button>
-              <Button variant="outline" onClick={() => {
-                applyAIModifications(view, [
-                  {
-                    id: "test-modification",
-                    text: "Replaced Text",
-                    originalText: "Original Text",
-                    from: 0,
-                    to: 60,
-                  }
-                ])
-              }}>Test AIModify</Button>
+                Clear
+              </button>
             </div>
-          </Field>
+          )}
+          <div className="flex items-end gap-2">
+            <Textarea
+              ref={textareaRef}
+              id="textarea-message"
+              placeholder="Type your message here."
+              className="min-h-[42px] max-h-[35vh] flex-1 resize-none overflow-y-auto"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
+            />
+            <Button
+              onClick={sendMessage}
+              disabled={!input.trim() || loading}
+              className="h-10 cursor-pointer rounded-xl px-4"
+            >
+              Send
+            </Button>
+          </div>
         </div>
-      </ResizablePanel>
-    </ResizablePanelGroup>
+      </div>
+    </div>
   );
 }
