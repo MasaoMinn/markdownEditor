@@ -34,7 +34,7 @@ export function isAIInitialized(): boolean {
 export interface AskAIRequest {
   question: string
   fileContext: string
-  selectedContext: selection | null
+  selectedContext: selection[]
 }
 export interface AskAIResponse {
   answer: string// ai生成的自然语言回答

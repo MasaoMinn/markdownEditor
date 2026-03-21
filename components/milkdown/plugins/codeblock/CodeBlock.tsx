@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Code, Copy, Loader, Play, RotateCcw, TextCursorInput } from "lucide-react"
 import { CodePreviewWrapper } from "./CodePreview"
 import { CodeResponse } from "@/app/api/code/route"
-import { Textarea } from "@/components/ui/textarea"
+import { useSelectedTextStore } from "@/app/store/selectedTextStore"
 // import { oneDark } from "@codemirror/theme-one-dark"
 
 interface CodeBlockProps {
@@ -25,10 +25,11 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 }) => {
   const editorRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
+  const { addSelection } = useSelectedTextStore()
   const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
   const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code") //组件状态
   const [fileName, setFileName] = useState<string>("") //上传的代码文件
-  const [lang, setLang] = useState<string>(language) //上传的代码文件的语言
+  const lang = language
 
   async function run() {
     setMode("loading")
@@ -82,6 +83,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
     await navigator.clipboard.writeText(text)
   }
 
+  const handleAddToContext = () => {
+    const text = viewRef.current?.state.doc.toString() ?? code
+    if (!text.trim()) return
+
+    addSelection(text, 0, text.length, -1, -1)
+  }
+
   return (
     <div className="rounded-lg border bg-muted/40 overflow-hidden">
 
@@ -110,6 +118,15 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             onClick={handleCopy}
           >
             <Copy className="w-4 h-4" />
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleAddToContext}
+            title="添加到上下文"
+          >
+            <TextCursorInput className="w-4 h-4" />
           </Button>
 
           <Button

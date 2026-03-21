@@ -10,7 +10,7 @@ import { useViewStore } from "@/app/store/viewStore";
 import { applyAIModifications } from "@/app/utils/editor";
 
 export default function Chatbox() {
-  const { userSelection, clearInteraction } = useSelectedTextStore();
+  const { userSelection, removeSelection, clearInteraction } = useSelectedTextStore();
   const { content } = useMarkdownStore();
   const { view } = useViewStore();
   const [input, setInput] = useState('');
@@ -88,17 +88,27 @@ export default function Chatbox() {
           <Field className="flex-1">
             <FieldLabel htmlFor="textarea-message">Message</FieldLabel>
             <FieldDescription>
-              {userSelection && (
-                <Button variant={"ghost"} className="text-xs text-muted-foreground" onClick={() => {
-                  clearInteraction()
-                }}>
-                  {userSelection.text && (
-                    <div className="mt-1">
-                      {userSelection.text.substring(0, 5)}...{userSelection.text.substring(userSelection.text.length - 5, userSelection.text.length)}
-                      <span>{userSelection.startBlockIndex}-{userSelection.endBlockIndex}</span>
-                    </div>
-                  )}
-                </Button>
+              {userSelection.length > 0 && (
+                <div className="flex flex-col gap-1 mt-1">
+                  {userSelection.map((selection, index) => (
+                    <Button
+                      key={`${selection.startPosition}-${selection.endPosition}-${index}`}
+                      variant={"ghost"}
+                      className="text-xs text-muted-foreground justify-start"
+                      onClick={() => removeSelection(index)}
+                    >
+                      {selection.text.substring(0, 5)}...{selection.text.substring(selection.text.length - 5, selection.text.length)}
+                      <span className="ml-2">{selection.startBlockIndex}-{selection.endBlockIndex}</span>
+                    </Button>
+                  ))}
+                  <Button
+                    variant={"ghost"}
+                    className="text-xs text-muted-foreground justify-start"
+                    onClick={clearInteraction}
+                  >
+                    Clear contexts
+                  </Button>
+                </div>
               )}
             </FieldDescription>
             <div className="flex gap-2 mt-2">

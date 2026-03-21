@@ -89,7 +89,7 @@ Crepe is a markdown editor framework built on top of Milkdown, designed to be hi
 export function MilkdownEditor() {
   const ref = useRef<HTMLDivElement>(null)
 
-  const { setLastSelection } = useSelectedTextStore()
+  const { setMouseSelection } = useSelectedTextStore()
   const { setMarkdownContent } = useMarkdownStore()
   const { setTitles } = useTitleStore()
   const { setView } = useViewStore()
@@ -137,7 +137,6 @@ export function MilkdownEditor() {
 
         listenerPlugin.selectionUpdated((ctx, selection) => {
           if (selection.empty) {
-            setLastSelection("no content", selection.from, selection.to, 0, 0)
             return
           }
 
@@ -188,7 +187,7 @@ export function MilkdownEditor() {
           if (selectedMarkdown === last) return
           last = selectedMarkdown
 
-          setLastSelection(selectedMarkdown, fromBlockStart, toBlockEnd, getBlockNumber(state.doc, fromPos), getBlockNumber(state.doc, toPos))
+          setMouseSelection(selectedMarkdown, fromBlockStart, toBlockEnd, getBlockNumber(state.doc, fromPos), getBlockNumber(state.doc, toPos))
         })
       })
     })
@@ -196,7 +195,7 @@ export function MilkdownEditor() {
     return () => {
       crepe.destroy()
     }
-  }, [setLastSelection, setMarkdownContent, setTitles, setView])
+  }, [setMouseSelection, setMarkdownContent, setTitles, setView])
 
   return (
     <div

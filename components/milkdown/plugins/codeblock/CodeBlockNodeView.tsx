@@ -35,12 +35,6 @@ export class CodeBlockNodeView implements NodeView {
     const code = this.node.textContent
     const language = this.node.attrs.language || "javascript"
 
-    const handleRun = (code: string) => {
-      console.log("Run requested:", code)
-
-      // 以后这里调用后端 API
-    }
-
     const handleChange = (code: string) => {
       if (typeof this.getPos !== "function") return
 
