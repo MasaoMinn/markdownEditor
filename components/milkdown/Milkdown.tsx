@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import { Crepe, CrepeFeature } from "@milkdown/crepe"
 import { listener, listenerCtx } from "@milkdown/plugin-listener"
-import { editorViewCtx, serializerCtx } from "@milkdown/kit/core"
+import { editorViewCtx, parserCtx, serializerCtx } from "@milkdown/kit/core"
 import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame.css";
 
@@ -92,7 +92,7 @@ export function MilkdownEditor() {
   const { setMouseSelection } = useSelectedTextStore()
   const { setMarkdownContent } = useMarkdownStore()
   const { setTitles } = useTitleStore()
-  const { setView } = useViewStore()
+  const { setView, setMarkdownParser } = useViewStore()
 
   useEffect(() => {
     if (!ref.current) return
@@ -119,7 +119,9 @@ export function MilkdownEditor() {
 
         // listenerPlugin.mounted((ctx) => {//this is because mounted is not triggered, so I write it in the action function directly
         const view = ctx.get(editorViewCtx)
+        const markdownParser = ctx.get(parserCtx)
         setView(view)
+        setMarkdownParser(markdownParser)
         // console.log("loaded:", view)
         updateTitle(view.state.doc)
         // })
@@ -131,6 +133,9 @@ export function MilkdownEditor() {
         listenerPlugin.updated((ctx, doc) => {
           if (!useViewStore.getState().view) {
             setView(ctx.get(editorViewCtx))
+          }
+          if (!useViewStore.getState().markdownParser) {
+            setMarkdownParser(ctx.get(parserCtx))
           }
           updateTitle(doc)
         })
@@ -195,7 +200,7 @@ export function MilkdownEditor() {
     return () => {
       crepe.destroy()
     }
-  }, [setMouseSelection, setMarkdownContent, setTitles, setView])
+  }, [setMarkdownParser, setMouseSelection, setMarkdownContent, setTitles, setView])
 
   return (
     <div

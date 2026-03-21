@@ -3,6 +3,7 @@ import { EditorView, NodeView } from "prosemirror-view"
 import ReactDOM from "react-dom/client"
 import React from "react"
 import { CodeBlock } from "./CodeBlock"
+import { getBlockNumber } from "@/app/utils/editor"
 
 export class CodeBlockNodeView implements NodeView {
   dom: HTMLElement
@@ -34,6 +35,9 @@ export class CodeBlockNodeView implements NodeView {
   private render() {
     const code = this.node.textContent
     const language = this.node.attrs.language || "javascript"
+    const nodePos = typeof this.getPos === "function" ? this.getPos() : undefined
+    const blockIndex =
+      nodePos !== undefined ? getBlockNumber(this.view.state.doc, nodePos) : null
 
     const handleChange = (code: string) => {
       if (typeof this.getPos !== "function") return
@@ -55,6 +59,7 @@ export class CodeBlockNodeView implements NodeView {
       <CodeBlock
         code={code}
         language={language}
+        blockIndex={blockIndex}
         onChange={handleChange}
       />
     )

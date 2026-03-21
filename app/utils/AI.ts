@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { selection } from "../store/selectedTextStore";
+import type { AIModification, DocumentBlockContext, SelectedBlockContext } from "./editor";
 let openaiInstance: OpenAI | null = null;
 
 export async function getAI(): Promise<OpenAI | null> {
@@ -33,20 +33,24 @@ export function isAIInitialized(): boolean {
 
 export interface AskAIRequest {
   question: string
-  fileContext: string
-  selectedContext: selection[]
+  fileContext: {
+    markdown: string
+    blocks: DocumentBlockContext[]
+  }
+  selectedContext: SelectedBlockContext[]
 }
 export interface AskAIResponse {
   answer: string// ai生成的自然语言回答
-  modify: selection[]
+  modify: AIModification[]
 }
 export async function askAI({ ai, request }: { ai: OpenAI, request: AskAIRequest }): Promise<AskAIResponse | null> {
   try {
     const completion = await ai.chat.completions.create({
       model: "qwen-plus",//模型列表: https://help.aliyun.com/model-studio/getting-started/models
       messages: [
-        { role: "system", content: "根据用户的指令与上下文，生成改进的文本。若用户选中了文本，则优先考虑从用户文本处修改。" },
-        { role: "system", content: "用户输入格式是json,字段解释： question:用户的自然语言需求 , fileContext:正在编辑的完整文件内容 , selectedContext:用户选中的文本内容与及对应的位置,需要重点关注" },
+        { role: "system", content: "根据用户的指令与上下文，生成改进的文本。若用户选中了文本，则优先考虑在选中块范围内修改。" },
+        { role: "system", content: "用户输入格式是json。fileContext.blocks 是整篇文档的块列表（blockIndex 为 1-based）；selectedContext 也使用 startBlockIndex/endBlockIndex。" },
+        { role: "system", content: "返回 modify 时必须按整块修改：使用 startBlockIndex/endBlockIndex 指定替换范围，并提供 text 作为替换后的 markdown 文本。不要返回字符位置。"},
         { role: "user", content: JSON.stringify(request) }
       ],
       response_format: {
@@ -62,24 +66,24 @@ export async function askAI({ ai, request }: { ai: OpenAI, request: AskAIRequest
               },
               modify: {
                 type: "array",
-                description: "AI建议修改的文本片段",
+                description: "AI建议修改的文本块（按 blockIndex 范围整块替换）",
                 items: {
                   type: "object",
                   properties: {
                     text: {
                       type: "string",
-                      description: "替换后的文本"
+                      description: "替换后的 markdown 文本"
                     },
-                    from: {
+                    startBlockIndex: {
                       type: "number",
-                      description: "修改起始位置"
+                      description: "修改起始块号（1-based）"
                     },
-                    to: {
+                    endBlockIndex: {
                       type: "number",
-                      description: "修改结束位置"
+                      description: "修改结束块号（1-based）"
                     }
                   },
-                  required: ["text", "from", "to"],
+                  required: ["text", "startBlockIndex", "endBlockIndex"],
                   additionalProperties: false
                 }
               }

@@ -15,12 +15,14 @@ import { useSelectedTextStore } from "@/app/store/selectedTextStore"
 interface CodeBlockProps {
   code: string
   language: string
+  blockIndex: number | null
   onChange: (code: string) => void
 }
 
 export const CodeBlock: React.FC<CodeBlockProps> = ({
   code,
   language,
+  blockIndex,
   onChange,
 }) => {
   const editorRef = useRef<HTMLDivElement | null>(null)
@@ -78,6 +80,22 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
     return () => viewRef.current?.destroy()
   }, [mode])
 
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view || mode !== "code") return
+
+    const current = view.state.doc.toString()
+    if (current === code) return
+
+    view.dispatch({
+      changes: {
+        from: 0,
+        to: current.length,
+        insert: code,
+      },
+    })
+  }, [code, mode])
+
   const handleCopy = async () => {
     const text = viewRef.current?.state.doc.toString() ?? ""
     await navigator.clipboard.writeText(text)
@@ -86,8 +104,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   const handleAddToContext = () => {
     const text = viewRef.current?.state.doc.toString() ?? code
     if (!text.trim()) return
+    const index = blockIndex ?? 0
+    if (index <= 0) return
 
-    addSelection(text, 0, text.length, -1, -1)
+    addSelection(text, 0, text.length, index, index)
   }
 
   return (

@@ -5,15 +5,38 @@ import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 import { useMarkdownStore } from "@/app/store/markdownStore";
 import { useViewStore } from "@/app/store/viewStore";
-import { applyAIModifications } from "@/app/utils/editor";
+import {
+  applyAIModifications,
+  getDocumentBlocks,
+  type AIReviewItem,
+  type ApplyAIModificationsResult,
+  type SelectedBlockContext,
+  undoAIModifications,
+} from "@/app/utils/editor";
+
+type ChatMessage =
+  | {
+    type: "text"
+    role: "user" | "ai"
+    content: string
+  }
+  | {
+    type: "review"
+    role: "ai"
+    content: string
+    reviews: AIReviewItem[]
+    beforeDoc: ApplyAIModificationsResult["beforeDoc"]
+    afterDoc: ApplyAIModificationsResult["afterDoc"]
+    isApplied: boolean
+  }
 
 export default function Chatbox() {
   const { userSelection, removeSelection, clearInteraction } = useSelectedTextStore();
   const { content } = useMarkdownStore();
-  const { view } = useViewStore();
+  const { view, markdownParser } = useViewStore();
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'ai', content: string }>>([
+  const [messages, setMessages] = useState<ChatMessage[]>([
 
   ]);
   const [loading, setLoading] = useState(false);
@@ -27,10 +50,21 @@ export default function Chatbox() {
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
-    const userMessage = { role: 'user' as const, content: input };
+    const userMessage: ChatMessage = { type: "text", role: 'user', content: input };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setLoading(true);
+
+    const selectedBlockContext: SelectedBlockContext[] = userSelection
+      .filter((item) => item.startBlockIndex > 0 && item.endBlockIndex > 0)
+      .map((item) => ({
+        text: item.text,
+        startBlockIndex: Math.min(item.startBlockIndex, item.endBlockIndex),
+        endBlockIndex: Math.max(item.startBlockIndex, item.endBlockIndex),
+        source: item.source,
+      }))
+
+    const fileBlocks = getDocumentBlocks(view)
 
     try {
       const response = await fetch('/api/aichat', {
@@ -40,29 +74,85 @@ export default function Chatbox() {
         },
         body: JSON.stringify({
           message: input,
-          fileContext: content,
-          selectedContext: userSelection,
+          fileContext: {
+            markdown: content ?? "",
+            blocks: fileBlocks,
+          },
+          selectedContext: selectedBlockContext,
         }),
+      });
+      console.log('Request payload:', {
+        message: input,
+        fileContext: {
+          markdown: content ?? "",
+          blocks: fileBlocks,
+        },
+        selectedContext: selectedBlockContext,
       });
 
       const data = await response.json();
       console.log('AI response:', data, data.reply);
 
+      let applyResult: ApplyAIModificationsResult | null = null
+
       // 应用 AI 返回的修改
-      if (data.reply && data.reply.modify && Array.isArray(data.reply.modify)) {
-        applyAIModifications(view, data.reply.modify);
+      const rawModify = data?.reply?.modify
+      const modifyList = Array.isArray(rawModify)
+        ? rawModify
+        : (rawModify && typeof rawModify === "object" ? [rawModify] : [])
+
+      if (modifyList.length > 0) {
+        applyResult = applyAIModifications(view, modifyList, markdownParser);
+      } else {
+        console.warn("AI modify payload is missing or invalid:", rawModify)
       }
 
-      const aiMessage = { role: 'ai' as const, content: data.reply.answer || 'No response' };
-      setMessages(prev => [...prev, aiMessage]);
+      const aiMessage: ChatMessage = { type: "text", role: 'ai', content: data.reply.answer || 'No response' };
+      setMessages(prev => {
+        const next = [...prev, aiMessage]
+
+        if (applyResult && applyResult.reviews.length > 0) {
+          next.push({
+            type: "review",
+            role: "ai",
+            content: "Review diff (green: added, red: removed)",
+            reviews: applyResult.reviews,
+            beforeDoc: applyResult.beforeDoc,
+            afterDoc: applyResult.afterDoc,
+            isApplied: true,
+          })
+        }
+
+        return next
+      });
     } catch (error) {
       console.error('Error sending message:', error);
-      const errorMessage = { role: 'ai' as const, content: 'Failed to get response from AI' };
+      const errorMessage: ChatMessage = { type: "text", role: 'ai', content: 'Failed to get response from AI' };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setLoading(false);
     }
   };
+
+  const handleToggleApply = (messageIndex: number) => {
+    setMessages((prev) => {
+      const target = prev[messageIndex]
+      if (!target || target.type !== "review" || !Array.isArray(target.reviews)) return prev
+
+      const success = undoAIModifications(
+        view,
+        target.isApplied ? target.beforeDoc : target.afterDoc
+      )
+      if (!success) return prev
+
+      const next = [...prev]
+      next[messageIndex] = {
+        ...target,
+        isApplied: !target.isApplied,
+      }
+      return next
+    })
+  }
 
   return (
     <div className="flex h-full max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl backdrop-blur-sm">
@@ -77,9 +167,62 @@ export default function Chatbox() {
           {messages.length === 0 ? (
             <p className="text-sm text-muted-foreground">Start a conversation with AI</p>
           ) : (
-            messages.map((msg, index) => (
-              <Message key={index} role={msg.role} content={msg.content} />
-            ))
+            messages.map((msg, index) => {
+              const isReviewMessage = msg.type === "review" && Array.isArray(msg.reviews)
+
+              if (!isReviewMessage) {
+                return (
+                  <Message
+                    key={index}
+                    role={msg.role}
+                    content={msg.content}
+                  />
+                )
+              }
+
+              return (
+                <div key={index} className="mb-4 flex w-full justify-start">
+                  <div className="w-[88%] rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
+                    <p className="mb-2 font-medium text-blue-900">{msg.content}</p>
+                    <div className="space-y-2">
+                      {msg.reviews.map((review) => (
+                        <div key={review.id} className="rounded border border-blue-100 bg-white p-2">
+                          <p className="mb-2 text-xs text-muted-foreground">
+                            Range: {review.from} - {review.to}
+                          </p>
+                          <div className="space-y-1 font-mono text-xs">
+                            {review.lines.length > 0 ? review.lines.map((line, lineIndex) => (
+                              <div
+                                key={`${review.id}-${lineIndex}`}
+                                className={line.type === "add"
+                                  ? "rounded bg-green-100 px-2 py-1 text-green-800"
+                                  : "rounded bg-red-100 px-2 py-1 text-red-800"}
+                              >
+                                <span className="mr-1">{line.type === "add" ? "+" : "-"}</span>
+                                <span>{line.text}</span>
+                              </div>
+                            )) : (
+                              <div className="rounded bg-muted px-2 py-1 text-muted-foreground">
+                                No line-level changes.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleToggleApply(index)}
+                      >
+                        {msg.isApplied ? "Undo" : "Reapply"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })
           )}
           {loading && (
             <div className="flex justify-start">
