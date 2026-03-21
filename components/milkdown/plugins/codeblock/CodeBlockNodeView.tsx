@@ -33,6 +33,7 @@ export class CodeBlockNodeView implements NodeView {
 
   private render() {
     const code = this.node.textContent
+    const language = this.node.attrs.language || "javascript"
 
     const handleRun = (code: string) => {
       console.log("Run requested:", code)
@@ -59,7 +60,7 @@ export class CodeBlockNodeView implements NodeView {
     this.root.render(
       <CodeBlock
         code={code}
-        onRun={handleRun}
+        language={language}
         onChange={handleChange}
       />
     )

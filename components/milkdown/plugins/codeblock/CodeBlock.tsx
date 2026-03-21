@@ -6,32 +6,29 @@ import { javascript } from "@codemirror/lang-javascript"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-import { Code, Copy, Loader, Play, RotateCcw } from "lucide-react"
+import { Code, Copy, Loader, Play, RotateCcw, TextCursorInput } from "lucide-react"
 import { CodePreviewWrapper } from "./CodePreview"
-import { url } from "inspector/promises"
 import { CodeResponse } from "@/app/api/code/route"
+import { Textarea } from "@/components/ui/textarea"
 // import { oneDark } from "@codemirror/theme-one-dark"
 
-interface Props {
+interface CodeBlockProps {
   code: string
   language: string
-  filename: string
-
   onChange: (code: string) => void
-  onFilenameChange: (name: string) => void
 }
 
-export const CodeBlock: React.FC<Props> = ({
+export const CodeBlock: React.FC<CodeBlockProps> = ({
   code,
   language,
-  filename,
   onChange,
-  onFilenameChange,
 }) => {
   const editorRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
   const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code") //组件状态
+  const [fileName, setFileName] = useState<string>("") //上传的代码文件
+  const [lang, setLang] = useState<string>(language) //上传的代码文件的语言
 
   async function run() {
     setMode("loading")
@@ -93,18 +90,18 @@ export const CodeBlock: React.FC<Props> = ({
 
         {/* 左侧 文件名 */}
         <Input
-          value={filename}
-          onChange={(e) => onFilenameChange(e.target.value)}
-          className="w-40 h-7 text-xs font-mono pl-2"
+          defaultValue={fileName}
+          onChange={(e) => setFileName(e.target.value)}
+          className="w-[200px] text-xs font-mono"
+          style={{ padding: "0.25rem 1rem" }}
         />
-
+        <div>{lang}</div>
         {/* 右侧操作区 */}
         <div className="flex items-center gap-2">
 
           {/* Code / Preview toggle */}
           <div className="flex items-center gap-2 text-xs">
             <span>{mode}</span>
-
           </div>
 
           <Button

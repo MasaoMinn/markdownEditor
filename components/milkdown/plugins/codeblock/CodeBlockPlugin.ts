@@ -6,9 +6,7 @@ import { EditorView } from "prosemirror-view"
 import { CodeBlockNodeView } from "./CodeBlockNodeView"
 
 export const codeBlockPlugin = (ctx: Ctx) => {
-  console.log("Registering CodeBlock plugin")
   return () => {
-    console.log("Creating CodeBlock plugin")
     const plugin = new Plugin({
       props: {
         nodeViews: {
@@ -17,7 +15,6 @@ export const codeBlockPlugin = (ctx: Ctx) => {
             view: EditorView,
             getPos: (() => number | undefined) | boolean
           ) => {
-            console.log("Creating CodeBlockNodeView for node:", node)
             return new CodeBlockNodeView(node, view, getPos)
           },
         },
