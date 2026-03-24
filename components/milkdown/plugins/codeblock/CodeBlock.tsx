@@ -6,7 +6,7 @@ import { javascript } from "@codemirror/lang-javascript"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-import { Code, Copy, Loader, Play, RotateCcw, TextCursorInput } from "lucide-react"
+import { Check, Code, Copy, Loader, Play, RotateCcw, TextCursorInput } from "lucide-react"
 import { CodePreviewWrapper } from "./CodePreview"
 import { CodeResponse } from "@/app/api/code/route"
 import { useSelectedTextStore } from "@/app/store/selectedTextStore"
@@ -31,7 +31,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
   const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code") //组件状态
   const [fileName, setFileName] = useState<string>("") //上传的代码文件
+  const [copied, setCopied] = useState(false)
+  const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lang = language
+  const iconButtonHoverClass = "transition-colors !hover:bg-primary/15 !hover:text-primary dark:!hover:bg-primary/25 dark:!hover:text-primary-foreground"
 
   async function run() {
     setMode("loading")
@@ -96,9 +99,24 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
     })
   }, [code, mode])
 
+  useEffect(() => {
+    return () => {
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current)
+      }
+    }
+  }, [])
+
   const handleCopy = async () => {
     const text = viewRef.current?.state.doc.toString() ?? ""
     await navigator.clipboard.writeText(text)
+    setCopied(true)
+    if (copiedTimeoutRef.current) {
+      clearTimeout(copiedTimeoutRef.current)
+    }
+    copiedTimeoutRef.current = setTimeout(() => {
+      setCopied(false)
+    }, 3000)
   }
 
   const handleAddToContext = () => {
@@ -111,10 +129,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   }
 
   return (
-    <div className="rounded-lg border bg-muted/40 overflow-hidden">
+    <div className="rounded-lg border overflow-hidden">
 
       {/* toolbar */}
-      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/80">
+      <div className="flex items-center justify-between px-3 py-2 border-b">
 
         {/* 左侧 文件名 */}
         <Input
@@ -128,23 +146,26 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         <div className="flex items-center gap-2">
 
           {/* Code / Preview toggle */}
-          <div className="flex items-center gap-2 text-xs">
-            <span>{mode}</span>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{mode != 'loading' && mode}</span>
           </div>
 
           <Button
             variant="ghost"
             size="icon"
             onClick={handleCopy}
+            title={copied ? "Copied" : "Copy"}
+
           >
-            <Copy className="w-4 h-4" />
+            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
           </Button>
 
           <Button
             variant="ghost"
             size="icon"
             onClick={handleAddToContext}
-            title="添加到上下文"
+            title="Add to context"
+            className={iconButtonHoverClass}
           >
             <TextCursorInput className="w-4 h-4" />
           </Button>
@@ -153,9 +174,11 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             variant="ghost"
             size="icon"
             onClick={run}
+            title="Run"
+            className={iconButtonHoverClass}
           >
             {mode === "code" && <Play className="w-4 h-4" />}
-            {mode === "loading" && <Loader className="w-4 h-4" />}
+            {mode === "loading" && <Loader className="w-4 h-4 animate-spin" />}
             {(mode === "preview" || mode === "fallback") && <RotateCcw className="w-4 h-4" />}
             {/* {mode} */}
           </Button>
@@ -166,8 +189,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             onClick={() => {
               setMode('code')
             }}
+            className={iconButtonHoverClass}
           >
-            <Code className="w-4 h-4" />
+            <Code className="w-4 h-4 bg-muted/80" />
           </Button>}
 
         </div>

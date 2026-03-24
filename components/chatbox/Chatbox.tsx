@@ -232,7 +232,7 @@ export default function Chatbox() {
             </div>
           )}
         </div>
-        <div className="shrink-0 border-t border-border/70 px-4 pt-2 pb-10">
+        <div className="shrink-0 border-t border-border/70 px-4 pt-2 pb-[10vh]">
           {userSelection.length > 0 && (
             <div className="mb-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
               {userSelection.map((selection, index) => (
@@ -242,6 +242,7 @@ export default function Chatbox() {
                   onClick={() => removeSelection(index)}
                   type="button"
                 >
+                  {selection.startBlockIndex + '-' + selection.endBlockIndex}
                   {selection.text.substring(0, 8)}...{selection.text.substring(selection.text.length - 8, selection.text.length)}
                 </button>
               ))}
