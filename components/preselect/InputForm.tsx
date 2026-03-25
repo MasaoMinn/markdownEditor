@@ -18,6 +18,8 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios"
 import { useState } from "react";
 import TemplateForm from "./TemplateForm";
+import { Button } from "../ui/button";
+import { useGlobalStatusStore } from "@/app/store/routerStore";
 
 type PreSelectInput = {
   fileName: string;
@@ -28,9 +30,13 @@ type PreSelectInput = {
 type TemplateContentItem = {
   id: number;
   title: string;
+  type?: "select" | "number" | "string" | "input";
+  options?: string[];
+  children?: TemplateContentItem[];
 };
 
 export default function InputForm() {
+  const { status, setStatus } = useGlobalStatusStore()
   const { data: templateList = [], isLoading, isError, error } = useQuery({
     queryKey: ["template-purposes"],
     queryFn: async () => {
@@ -52,20 +58,20 @@ export default function InputForm() {
     keywords: ''
   })
 
-  const { data: templateContent = [] } = useQuery({
+  const { data: templateContent } = useQuery({
     queryKey: ["template-content", preSelect.template.id],
     queryFn: async () => {
       const response = await axios.get("/api/templates", {
         params: { template_id: preSelect.template.id },
       })
-      return response.data.data.content as TemplateContentItem[]
+      return response.data.data.content as TemplateContentItem
     },
     staleTime: 5 * 60 * 1000,
   })
 
   return (
-    <div className="h-screen w-screen overflow-hidden scrollbar-hide flex items-center justify-center">
-      <div className="grid w-full max-w-sm gap-4">
+    <div className="h-screen w-screen overflow-y-auto overflow-x-hidden">
+      <div className="mx-auto grid w-full max-w-sm gap-4 px-4 py-6">
         <div className="space-y-1.5">
           <p className="text-sm font-medium text-foreground">File Name</p>
           <InputGroup>
@@ -106,6 +112,7 @@ export default function InputForm() {
           </InputGroup>
         </div>
         <TemplateForm content={templateContent} />
+        <Button onClick={() => { window.location.href = '/editor' }}>Next</Button>
       </div>
     </div>
   )

@@ -1,17 +1,23 @@
 "use client"
 
-import Chatbox from "@/components/chatbox/Chatbox"
-import { MilkdownEditor } from "@/components/milkdown/Milkdown"
 import { MilkdownProvider } from '@milkdown/react'
+import { lazy, Suspense, useState } from "react"
+import { Loader } from "lucide-react"
 
 import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable"
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import Sidebar from "@/components/sidebar/Sidebar"
+
+const Chatbox = lazy(() => import("@/components/chatbox/Chatbox"))
+const Sidebar = lazy(() => import("@/components/sidebar/Sidebar"))
+const MilkdownEditor = lazy(() =>
+  import("@/components/milkdown/Milkdown").then((m) => ({
+    default: m.MilkdownEditor,
+  }))
+)
 
 export default function EditorPage() {
   const [isChatboxVisible, setIsChatboxVisible] = useState(true)
@@ -23,7 +29,15 @@ export default function EditorPage() {
 
   return (
     <div className="h-screen w-screen overflow-hidden scrollbar-hide">
-      {showSidebar && <Sidebar />}
+      {showSidebar && (
+        <Suspense
+          fallback={
+            <Loader />
+          }
+        >
+          <Sidebar />
+        </Suspense>
+      )}
 
       <ResizablePanelGroup
         className="h-full w-full"
@@ -38,9 +52,15 @@ export default function EditorPage() {
               {showSidebar ? '<' : '>'}
             </Button>
             <div className="flex-1">
-              <MilkdownProvider>
-                <MilkdownEditor />
-              </MilkdownProvider>
+              <Suspense
+                fallback={
+                  <Loader />
+                }
+              >
+                <MilkdownProvider>
+                  <MilkdownEditor />
+                </MilkdownProvider>
+              </Suspense>
             </div>
           </div>
         </ResizablePanel>
@@ -59,7 +79,13 @@ export default function EditorPage() {
             defaultSize={30}
             minSize={'20%'}
           >
-            <Chatbox />
+            <Suspense
+              fallback={
+                <Loader />
+              }
+            >
+              <Chatbox />
+            </Suspense>
           </ResizablePanel>
         )}
 
