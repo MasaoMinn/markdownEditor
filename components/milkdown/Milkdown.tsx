@@ -138,6 +138,7 @@ export function MilkdownEditor() {
             setMarkdownParser(ctx.get(parserCtx))
           }
           updateTitle(doc)
+          console.log("Document updated:", doc)
         })
 
         listenerPlugin.selectionUpdated((ctx, selection) => {
