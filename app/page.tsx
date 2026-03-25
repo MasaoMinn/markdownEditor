@@ -12,6 +12,6 @@ export default function Home() {
     <div className="h-screen w-screen overflow-hidden scrollbar-hide">
       {status === 'template' && <InputForm />}
       {status != 'template' && <EditorPage />}
-    </div>
+    </div >
   )
 }
