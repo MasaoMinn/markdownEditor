@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { useEffect, useRef, useState } from "react";
 import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
-import { useMarkdownStore } from "@/app/store/markdownStore";
+import { useDocumentStore } from "@/app/store/documentStore";
 import { useViewStore } from "@/app/store/viewStore";
 import {
   applyAIModifications,
@@ -32,7 +32,7 @@ type ChatMessage =
 
 export default function Chatbox() {
   const { userSelection, removeSelection, clearInteraction } = useSelectedTextStore();
-  const { content } = useMarkdownStore();
+  const { content } = useDocumentStore();
   const { view, markdownParser } = useViewStore();
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);

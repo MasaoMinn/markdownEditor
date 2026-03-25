@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { useMarkdownStore } from "@/app/store/markdownStore";
+import { useDocumentStore } from "@/app/store/documentStore";
 import { Outline } from "./Outline";
 
 export default function Sidebar() {
-  const content = useMarkdownStore((state) => state.content)
+  const content = useDocumentStore((state) => state.content)
   useEffect(() => {
     // console.log("Sidebar content updated:", content)
   }, [content])

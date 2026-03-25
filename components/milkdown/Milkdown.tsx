@@ -8,8 +8,7 @@ import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame.css";
 
 import { useSelectedTextStore } from "@/app/store/selectedTextStore"
-import { useMarkdownStore } from "@/app/store/markdownStore"
-import { updateTitle, useTitleStore } from "@/app/store/titleStore"
+import { updateTitle, useDocumentStore } from "@/app/store/documentStore"
 import { useViewStore } from "@/app/store/viewStore"
 import { codeBlockPlugin } from "./plugins/codeblock/CodeBlockPlugin"
 import { getBlockNumber } from "@/app/utils/editor"
@@ -90,8 +89,7 @@ export function MilkdownEditor() {
   const ref = useRef<HTMLDivElement>(null)
 
   const { setMouseSelection } = useSelectedTextStore()
-  const { setMarkdownContent } = useMarkdownStore()
-  const { setTitles } = useTitleStore()
+  const { setMarkdownContent } = useDocumentStore()
   const { setView, setMarkdownParser } = useViewStore()
 
   useEffect(() => {
@@ -201,7 +199,7 @@ export function MilkdownEditor() {
     return () => {
       crepe.destroy()
     }
-  }, [setMarkdownParser, setMouseSelection, setMarkdownContent, setTitles, setView])
+  }, [setMarkdownParser, setMouseSelection, setMarkdownContent, setView])
 
   return (
     <div

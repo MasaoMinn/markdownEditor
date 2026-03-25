@@ -1,10 +1,10 @@
 "use client"
 
-import { useTitleStore } from "@/app/store/titleStore"
+import { useDocumentStore } from "@/app/store/documentStore"
 import { jumpToPosition } from "@/app/utils/jumpToPosition"
 
 export function Outline() {
-  const headings = useTitleStore((s) => s.titles)
+  const headings = useDocumentStore((s) => s.titles)
 
   return (
     <div className="h-full overflow-y-auto p-4">
