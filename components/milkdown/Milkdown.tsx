@@ -1,9 +1,18 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { Crepe, CrepeFeature } from "@milkdown/crepe"
 import { listener, listenerCtx } from "@milkdown/plugin-listener"
-import { editorViewCtx, parserCtx, serializerCtx } from "@milkdown/kit/core"
+import { commandsCtx, editorViewCtx, parserCtx, serializerCtx } from "@milkdown/kit/core"
+import {
+  createCodeBlockCommand,
+  toggleEmphasisCommand,
+  toggleStrongCommand,
+  wrapInBlockquoteCommand,
+  wrapInBulletListCommand,
+  wrapInHeadingCommand,
+  wrapInOrderedListCommand,
+} from "@milkdown/kit/preset/commonmark"
 import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame.css";
 
@@ -12,6 +21,8 @@ import { updateTitle, useDocumentStore } from "@/app/store/documentStore"
 import { useViewStore } from "@/app/store/viewStore"
 import { codeBlockPlugin } from "./plugins/codeblock/CodeBlockPlugin"
 import { getBlockNumber } from "@/app/utils/editor"
+import { Button } from "@/components/ui/button"
+import { Bold, Code2, Heading1, Heading2, Italic, List, ListOrdered, Quote } from "lucide-react"
 // import { Node } from "prosemirror-model"
 
 export interface AIModification {
@@ -87,10 +98,26 @@ Crepe is a markdown editor framework built on top of Milkdown, designed to be hi
 
 export function MilkdownEditor() {
   const ref = useRef<HTMLDivElement>(null)
+  const crepeRef = useRef<Crepe | null>(null)
 
   const { setMouseSelection } = useSelectedTextStore()
   const { setMarkdownContent } = useDocumentStore()
   const { setView, setMarkdownParser } = useViewStore()
+
+  const runCommand = useCallback((commandKey: unknown, payload?: unknown) => {
+    const crepe = crepeRef.current
+    if (!crepe) return
+
+    crepe.editor.action((ctx) => {
+      const commands = ctx.get(commandsCtx)
+      if (payload === undefined) {
+        commands.call(commandKey as never)
+      } else {
+        commands.call(commandKey as never, payload as never)
+      }
+      ctx.get(editorViewCtx).focus()
+    })
+  }, [])
 
   useEffect(() => {
     if (!ref.current) return
@@ -101,8 +128,10 @@ export function MilkdownEditor() {
       features: {
         [CrepeFeature.CodeMirror]: false,
         [CrepeFeature.Latex]: false,
+        [CrepeFeature.Toolbar]: false,
       },
     })
+    crepeRef.current = crepe
     crepe.editor.use(codeBlockPlugin)
     // 在 create 前注册 plugin
     crepe.editor.use(listener)
@@ -198,16 +227,47 @@ export function MilkdownEditor() {
 
     return () => {
       crepe.destroy()
+      crepeRef.current = null
     }
   }, [setMarkdownParser, setMouseSelection, setMarkdownContent, setView])
 
   return (
-    <div
-      ref={ref}
-      style={{
-        height: "100%",
-        width: "100%"
-      }}
-    />
+    <div className="flex h-full w-full flex-col">
+      <div className="sticky top-0 z-10 flex items-center gap-1 border-b bg-background px-2 py-1">
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Heading 1" onClick={() => runCommand(wrapInHeadingCommand.key, 1)}>
+          <Heading1 className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Heading 2" onClick={() => runCommand(wrapInHeadingCommand.key, 2)}>
+          <Heading2 className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Bold" onClick={() => runCommand(toggleStrongCommand.key)}>
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Italic" onClick={() => runCommand(toggleEmphasisCommand.key)}>
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Bullet List" onClick={() => runCommand(wrapInBulletListCommand.key)}>
+          <List className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Ordered List" onClick={() => runCommand(wrapInOrderedListCommand.key)}>
+          <ListOrdered className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Blockquote" onClick={() => runCommand(wrapInBlockquoteCommand.key)}>
+          <Quote className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Code Block" onClick={() => runCommand(createCodeBlockCommand.key)}>
+          <Code2 className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1">
+        <div
+          ref={ref}
+          style={{
+            height: "100%",
+            width: "100%"
+          }}
+        />
+      </div>
+    </div>
   )
 }

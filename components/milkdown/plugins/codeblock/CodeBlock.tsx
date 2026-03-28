@@ -4,7 +4,6 @@ import { EditorState } from "@codemirror/state"
 import { javascript } from "@codemirror/lang-javascript"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 
 import { Check, Code, Copy, Loader, Play, RotateCcw, TextCursorInput } from "lucide-react"
 import { CodePreviewWrapper } from "./CodePreview"
@@ -29,11 +28,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   const viewRef = useRef<EditorView | null>(null)
   const { addSelection } = useSelectedTextStore()
   const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
-  const [mode, setMode] = useState<"code" | "loading" | "fallback" | "preview">("code") //组件状态
-  const [fileName, setFileName] = useState<string>("") //上传的代码文件
+  const [mode, setMode] = useState<string>("code") //组件状态
   const [copied, setCopied] = useState(false)
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lang = language
   const iconButtonHoverClass = "transition-colors !hover:bg-primary/15 !hover:text-primary dark:!hover:bg-primary/25 dark:!hover:text-primary-foreground"
 
   async function run() {
@@ -129,33 +126,17 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   }
 
   return (
-    <div className="rounded-lg border overflow-hidden">
+    <div className="group relative rounded-lg border overflow-hidden">
 
       {/* toolbar */}
-      <div className="flex items-center justify-between px-3 py-2 border-b">
-
-        {/* 左侧 文件名 */}
-        <Input
-          defaultValue={fileName}
-          onChange={(e) => setFileName(e.target.value)}
-          className="w-[200px] text-xs font-mono font-bold"
-          style={{ padding: "0.25rem 1rem" }}
-        />
-        <div>{lang}</div>
-        {/* 右侧操作区 */}
-        <div className="flex items-center gap-2">
-
-          {/* Code / Preview toggle */}
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>{mode != 'loading' && mode}</span>
-          </div>
+      <div className="pointer-events-none absolute right-2 top-2 z-20 rounded-md border bg-background/95 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+        <div className="flex items-center gap-1" title={language}>
 
           <Button
             variant="ghost"
             size="icon"
             onClick={handleCopy}
             title={copied ? "Copied" : "Copy"}
-
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
           </Button>
@@ -193,14 +174,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           >
             <Code className="w-4 h-4 bg-muted/80" />
           </Button>}
-
         </div>
       </div>
 
       {mode === "code" ? (
-        <div ref={editorRef} className="p-2 text-sm" hidden={mode != 'code'} />
+        <div ref={editorRef} className="p-2 pt-12 text-sm" hidden={mode != 'code'} />
       ) : (
-        <div className="p-4">
+        <div className="p-4 pt-12">
           {previewContent && (
             <div className="text-sm text-muted-foreground">
               <CodePreviewWrapper type={previewContent.type} content={previewContent.content} />
