@@ -132,14 +132,14 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       <div className="pointer-events-none absolute right-2 top-2 z-20 rounded-md border bg-background/95 p-1 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
         <div className="flex items-center gap-1" title={language}>
 
-          <Button
+          {mode === 'code' && <Button
             variant="ghost"
             size="icon"
             onClick={handleCopy}
             title={copied ? "Copied" : "Copy"}
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          </Button>
+          </Button>}
 
           <Button
             variant="ghost"

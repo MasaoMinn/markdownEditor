@@ -6,13 +6,17 @@ import { listener, listenerCtx } from "@milkdown/plugin-listener"
 import { commandsCtx, editorViewCtx, parserCtx, serializerCtx } from "@milkdown/kit/core"
 import {
   createCodeBlockCommand,
+  insertImageCommand,
   toggleEmphasisCommand,
+  toggleInlineCodeCommand,
+  toggleLinkCommand,
   toggleStrongCommand,
   wrapInBlockquoteCommand,
   wrapInBulletListCommand,
   wrapInHeadingCommand,
   wrapInOrderedListCommand,
 } from "@milkdown/kit/preset/commonmark"
+import { toggleStrikethroughCommand } from "@milkdown/kit/preset/gfm"
 import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame.css";
 
@@ -21,8 +25,7 @@ import { updateTitle, useDocumentStore } from "@/app/store/documentStore"
 import { useViewStore } from "@/app/store/viewStore"
 import { codeBlockPlugin } from "./plugins/codeblock/CodeBlockPlugin"
 import { getBlockNumber } from "@/app/utils/editor"
-import { Button } from "@/components/ui/button"
-import { Bold, Code2, Heading1, Heading2, Italic, List, ListOrdered, Quote } from "lucide-react"
+import MilkdownToolbar from "./MilkdownToolbar"
 // import { Node } from "prosemirror-model"
 
 export interface AIModification {
@@ -118,6 +121,21 @@ export function MilkdownEditor() {
       ctx.get(editorViewCtx).focus()
     })
   }, [])
+
+  const handleInsertLink = useCallback(() => {
+    const href = window.prompt("Link URL")
+    if (!href) return
+    const title = window.prompt("Link title (optional)") || undefined
+    runCommand(toggleLinkCommand.key, { href, title })
+  }, [runCommand])
+
+  const handleInsertImage = useCallback(() => {
+    const src = window.prompt("Image URL")
+    if (!src) return
+    const alt = window.prompt("Image alt text (optional)") || undefined
+    const title = window.prompt("Image title (optional)") || undefined
+    runCommand(insertImageCommand.key, { src, alt, title })
+  }, [runCommand])
 
   useEffect(() => {
     if (!ref.current) return
@@ -233,32 +251,19 @@ export function MilkdownEditor() {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="sticky top-0 z-10 flex items-center gap-1 border-b bg-background px-2 py-1">
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Heading 1" onClick={() => runCommand(wrapInHeadingCommand.key, 1)}>
-          <Heading1 className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Heading 2" onClick={() => runCommand(wrapInHeadingCommand.key, 2)}>
-          <Heading2 className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Bold" onClick={() => runCommand(toggleStrongCommand.key)}>
-          <Bold className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Italic" onClick={() => runCommand(toggleEmphasisCommand.key)}>
-          <Italic className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Bullet List" onClick={() => runCommand(wrapInBulletListCommand.key)}>
-          <List className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Ordered List" onClick={() => runCommand(wrapInOrderedListCommand.key)}>
-          <ListOrdered className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Blockquote" onClick={() => runCommand(wrapInBlockquoteCommand.key)}>
-          <Quote className="h-4 w-4" />
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title="Code Block" onClick={() => runCommand(createCodeBlockCommand.key)}>
-          <Code2 className="h-4 w-4" />
-        </Button>
-      </div>
+      <MilkdownToolbar
+        onHeading={(level) => runCommand(wrapInHeadingCommand.key, level)}
+        onBold={() => runCommand(toggleStrongCommand.key)}
+        onItalic={() => runCommand(toggleEmphasisCommand.key)}
+        onInlineCode={() => runCommand(toggleInlineCodeCommand.key)}
+        onStrikethrough={() => runCommand(toggleStrikethroughCommand.key)}
+        onInsertLink={handleInsertLink}
+        onInsertImage={handleInsertImage}
+        onBulletList={() => runCommand(wrapInBulletListCommand.key)}
+        onOrderedList={() => runCommand(wrapInOrderedListCommand.key)}
+        onBlockquote={() => runCommand(wrapInBlockquoteCommand.key)}
+        onCodeBlock={() => runCommand(createCodeBlockCommand.key)}
+      />
       <div className="min-h-0 flex-1">
         <div
           ref={ref}
