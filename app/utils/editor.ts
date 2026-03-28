@@ -375,7 +375,7 @@ function resolveReplacementRange(doc: Node, mod: AIModification) {
     const end = Math.max(startBlockIndex, endBlockIndex)
     const blockRange = getRangeByBlockIndex(doc, start, end)
     if (blockRange) {
-      return expandRangeToTopLevelBlocks(doc, blockRange)
+      return blockRange
     }
   }
 
@@ -383,8 +383,7 @@ function resolveReplacementRange(doc: Node, mod: AIModification) {
   const to = toFiniteNumber(mod.to)
 
   if (from !== null && to !== null) {
-    const blockRange = getBlockRange(doc, from, to)
-    return expandRangeToTopLevelBlocks(doc, blockRange)
+    return getBlockRange(doc, from, to)
   }
 
   return null
@@ -466,30 +465,6 @@ function createCodeBlockReplacementIfNeeded(
   const codeTextNode = schema.text(codeContent)
 
   return codeBlockType.create({ ...targetNode.attrs, language }, codeTextNode)
-}
-
-function expandRangeToTopLevelBlocks(
-  doc: Node,
-  range: { from: number; to: number; startBlockIndex: number; endBlockIndex: number }
-) {
-  const docSize = doc.content.size
-  const safeFrom = Math.max(0, Math.min(range.from, docSize))
-  const safeTo = Math.max(0, Math.min(range.to, docSize))
-  const normalizedFrom = Math.min(safeFrom, safeTo)
-  const normalizedTo = Math.max(safeFrom, safeTo)
-
-  const fromResolved = doc.resolve(normalizedFrom)
-  const toAnchor = Math.max(0, normalizedTo - 1)
-  const toResolved = doc.resolve(toAnchor)
-
-  const expandedFrom = fromResolved.depth >= 1 ? fromResolved.before(1) : normalizedFrom
-  const expandedTo = toResolved.depth >= 1 ? toResolved.after(1) : normalizedTo
-
-  return {
-    ...range,
-    from: Math.max(0, Math.min(expandedFrom, docSize)),
-    to: Math.max(0, Math.min(expandedTo, docSize)),
-  }
 }
 
 function getMarkdownLikeTextByRange(doc: Node, from: number, to: number) {

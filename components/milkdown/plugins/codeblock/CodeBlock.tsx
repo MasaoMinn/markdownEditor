@@ -26,6 +26,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 }) => {
   const editorRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
+  const latestCodeRef = useRef(code)
+  const onChangeRef = useRef(onChange)
   const { addSelection } = useSelectedTextStore()
   const [previewContent, setPreviewContent] = useState<CodeResponse | null>(null) //preview内容(返回的数据)
   const [mode, setMode] = useState<string>("code") //组件状态
@@ -55,10 +57,18 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   }
 
   useEffect(() => {
+    latestCodeRef.current = code
+  }, [code])
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
+
+  useEffect(() => {
     if (!editorRef.current) return
 
     const state = EditorState.create({
-      doc: code,
+      doc: latestCodeRef.current,
       extensions: [
         basicSetup,
         javascript(),
@@ -66,7 +76,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             const value = update.state.doc.toString()
-            onChange(value)
+            onChangeRef.current(value)
           }
         })
       ]

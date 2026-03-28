@@ -1,6 +1,7 @@
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
 import { useEffect, useRef, useState } from "react";
+import { Minus } from "lucide-react";
 import Message from "./Message";
 import { useSelectedTextStore } from "@/app/store/selectedTextStore";
 import { useDocumentStore } from "@/app/store/documentStore";
@@ -30,7 +31,11 @@ type ChatMessage =
     isApplied: boolean
   }
 
-export default function Chatbox() {
+interface ChatboxProps {
+  onMinimize?: () => void
+}
+
+export default function Chatbox({ onMinimize }: ChatboxProps) {
   const { userSelection, removeSelection, clearInteraction } = useSelectedTextStore();
   const { content } = useDocumentStore();
   const { view, markdownParser } = useViewStore();
@@ -155,9 +160,21 @@ export default function Chatbox() {
   }
 
   return (
-    <div className="flex h-full max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl backdrop-blur-sm">
+    <div className="flex h-full max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 background-transparent shadow-2xl backdrop-blur-sm">
       <div className="shrink-0 border-b border-border/70 px-4 py-3">
-        <h1 className="text-sm font-semibold tracking-wide">AI Assistant</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-sm font-semibold tracking-wide">AI Assistant</h1>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            title="Minimize"
+            onClick={onMinimize}
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         <div
